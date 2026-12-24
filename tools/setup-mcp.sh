@@ -43,7 +43,7 @@ npx -y "@satelliteoflove/godot-mcp@$VERSION" --install-addon "$DIR/game" || {
 # Deliberately NOT touching game/project.godot's plugin-enabled list: that
 # file is tracked, so enabling the plugin here would commit a reference to
 # an addon that stays untracked by policy (game/addons/godot_mcp/ is
-# gitignored — see AGENTS.md's godot-mcp policy; CLAUDE.md is only its adapter).
+# gitignored).
 # A committed addon would pollute every source clone and Git archive, even
 # though every game export preset correctly excludes addons/*. The Web export
 # is tested and published to GitHub Pages on pushes to `main` by

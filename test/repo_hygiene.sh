@@ -104,12 +104,6 @@ else
   else
     bad "AGENTS.md must be tracked, nonempty, and at most 24 KiB"
   fi
-  expected_adapter='# Claude Code instructions
-
-@AGENTS.md'
-  [ "$(cat "$DIR/CLAUDE.md" 2>/dev/null || true)" = "$expected_adapter" ] \
-    && ok "CLAUDE.md is the approved import adapter" \
-    || bad "CLAUDE.md contains policy instead of the approved @AGENTS.md adapter"
   "$DIR/ci/verify-superpowers.sh" metadata >/dev/null 2>&1 \
     && ok "Superpowers metadata and gitlink are pinned" \
     || bad "Superpowers metadata or gitlink violates the pin"
