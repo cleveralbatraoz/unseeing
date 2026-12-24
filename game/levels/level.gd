@@ -16,7 +16,7 @@ extends Node3D
 
 var _dark: StandardMaterial3D = StandardMaterial3D.new()
 var _demo: bool = false
-var _until_tap: float = 0.0
+var _until_tap: float = 2.8
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -80,14 +80,3 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton or event is InputEventKey:
 		_demo = false
-	if event is InputEventKey and event.is_pressed() and not event.is_echo():
-		var key: Key = (event as InputEventKey).physical_keycode
-		var error: Error = OK
-		match key:
-			KEY_R:
-				error = get_tree().reload_current_scene()
-			KEY_1, KEY_2:
-				var number: int = 1 if key == KEY_1 else 2
-				error = get_tree().change_scene_to_file("res://levels/level_0%d.tscn" % number)
-		if error != OK:
-			push_error(error_string(error))

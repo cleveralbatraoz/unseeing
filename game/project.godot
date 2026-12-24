@@ -4,7 +4,7 @@ config_version=5
 
 config/name="Unseeing"
 config/version="0.3.0"
-run/main_scene="res://levels/level_01.tscn"
+run/main_scene="res://game.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 boot_splash/show_image=false
