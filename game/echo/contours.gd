@@ -1,6 +1,19 @@
 class_name Contours
 extends RefCounted
 
+var target: MeshInstance3D
+var lines: Array[Vector3]
+var centers: Array[Vector3] = []
+var energy: Array[float] = []
+
+
+func _init(part: MeshInstance3D) -> void:
+	target = part
+	lines = edges(part.mesh, part.global_basis)
+	for i: int in range(0, lines.size(), 2):
+		centers.append((lines[i] + lines[i + 1]) * 0.5)
+		energy.append(0.0)
+
 
 static func edges(mesh: Mesh, basis: Basis) -> Array[Vector3]:
 	var faces: PackedVector3Array = mesh.get_faces()

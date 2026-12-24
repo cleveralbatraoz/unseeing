@@ -5,22 +5,23 @@ const SEGMENTS: int = 96
 const FADE: float = 5.0
 
 
-class Mark:
-	var target: MeshInstance3D
-	var lines: Array[Vector3]
-	var arrivals: Array[float]
-
-
 class Wave:
 	var pulse: Pulse
-	var marks: Array[Mark] = []
-	var limits: Array[float]
-	var time: float = 0.0
+	var radius: float = 0.0
+	var limits: Array[float] = []
+	var contacts: Array[Contact] = []
 
 
-var _edges: Dictionary[MeshInstance3D, PackedVector3Array] = {}
+class Contact:
+	var outline: Contours
+	var index: int
+	var distance: float
+
+
+var _parts: Array[Contours] = []
 var _waves: Array[Wave] = []
 var _ink: ImmediateMesh = ImmediateMesh.new()
+var _drawing: bool = false
 
 
 func _ready() -> void:
@@ -34,7 +35,7 @@ func _ready() -> void:
 
 
 func register(part: MeshInstance3D) -> void:
-	_edges[part] = PackedVector3Array(Contours.edges(part.mesh, part.global_basis))
+	_parts.append(Contours.new(part))
 
 
 func reveal(pulse: Pulse) -> void:
@@ -44,34 +45,29 @@ func reveal(pulse: Pulse) -> void:
 	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		pulse.origin, pulse.origin, 1
 	)
-	for target: MeshInstance3D in _edges:
-		var frame: Transform3D = target.global_transform
-		var bounds: AABB = frame * target.get_aabb()
+	for part: Contours in _parts:
+		var frame: Transform3D = part.target.global_transform
+		var bounds: AABB = frame * part.target.get_aabb()
 		if not bounds.grow(pulse.reach).has_point(pulse.origin):
 			continue
-		var points: PackedVector3Array = _edges[target]
-		var mark: Mark = Mark.new()
-		mark.target = target
-		for i: int in range(0, points.size(), 2):
-			var center: Vector3 = frame * ((points[i] + points[i + 1]) * 0.5)
+		for i: int in part.energy.size():
+			var center: Vector3 = frame * part.centers[i]
 			var distance: float = center.distance_to(pulse.origin)
 			if distance > pulse.reach:
 				continue
 			ray.to = center.move_toward(pulse.origin, 0.018)
-			var hit: Dictionary = space.intersect_ray(ray)
-			var contact: Vector3 = hit.get("position", center)
-			if center.distance_to(contact) > 0.28:
+			var hit: Vector3 = space.intersect_ray(ray).get("position", center)
+			if center.distance_to(hit) > 0.28:
 				continue
-			mark.lines.append(points[i])
-			mark.lines.append(points[i + 1])
-			mark.arrivals.append(distance / Pulse.SPEED)
-		if not mark.arrivals.is_empty():
-			wave.marks.append(mark)
+			var contact: Contact = Contact.new()
+			contact.outline = part
+			contact.index = i
+			contact.distance = distance
+			wave.contacts.append(contact)
 	for i: int in SEGMENTS:
 		ray.to = pulse.origin + _direction(pulse.normal, i) * pulse.reach
-		var hit: Dictionary = space.intersect_ray(ray)
-		var contact: Vector3 = hit.get("position", ray.to)
-		wave.limits.append(pulse.origin.distance_to(contact))
+		var hit: Vector3 = space.intersect_ray(ray).get("position", ray.to)
+		wave.limits.append(pulse.origin.distance_to(hit))
 	_waves.append(wave)
 
 
@@ -82,39 +78,53 @@ static func _direction(axis: Vector3, i: int) -> Vector3:
 
 func _process(delta: float) -> void:
 	_ink.clear_surfaces()
-	if _waves.is_empty():
-		return
+	_drawing = false
 	var eye: Vector3 = get_viewport().get_camera_3d().global_position
-	_ink.surface_begin(Mesh.PRIMITIVE_LINES)
-	var drew: bool = false
 	for i: int in range(_waves.size() - 1, -1, -1):
 		var wave: Wave = _waves[i]
-		var pulse: Pulse = wave.pulse
-		wave.time += delta
-		var radius: float = wave.time * Pulse.SPEED
-		if radius > pulse.reach + FADE * Pulse.SPEED:
+		_advance(wave, delta, eye)
+		if wave.radius >= wave.pulse.reach:
 			_waves.remove_at(i)
-			continue
-		if radius <= pulse.reach:
-			var shade: float = pulse.strength * (1.0 - smoothstep(0.72, 1.0, radius / pulse.reach))
-			_ink.surface_set_color(Color(shade, shade, shade))
-			for j: int in SEGMENTS:
-				if radius <= wave.limits[j]:
-					_ink.surface_add_vertex(pulse.origin + _direction(pulse.normal, j) * radius)
-					_ink.surface_add_vertex(pulse.origin + _direction(pulse.normal, j + 1) * radius)
-					drew = true
-		for mark: Mark in wave.marks:
-			var frame: Transform3D = mark.target.global_transform
-			for j: int in mark.arrivals.size():
-				var age: float = wave.time - mark.arrivals[j]
-				if age < 0.0 or age > FADE:
-					continue
-				var shade: float = pulse.strength * (1.0 - smoothstep(0.0, FADE, age))
-				_ink.surface_set_color(Color(shade, shade, shade))
-				_ink.surface_add_vertex((frame * mark.lines[j * 2]).move_toward(eye, 0.012))
-				_ink.surface_add_vertex((frame * mark.lines[j * 2 + 1]).move_toward(eye, 0.012))
-				drew = true
-	if drew:
+	for part: Contours in _parts:
+		var frame: Transform3D = part.target.global_transform
+		for i: int in part.energy.size():
+			if part.energy[i] <= 0.0:
+				continue
+			var a: Vector3 = frame * part.lines[i * 2]
+			var b: Vector3 = frame * part.lines[i * 2 + 1]
+			_line(a.move_toward(eye, 0.012), b.move_toward(eye, 0.012), part.energy[i])
+			part.energy[i] -= delta / FADE
+	if _drawing:
 		_ink.surface_end()
-	else:
-		_ink.clear_surfaces()
+
+
+func _advance(wave: Wave, delta: float, eye: Vector3) -> void:
+	var pulse: Pulse = wave.pulse
+	var previous: float = wave.radius
+	wave.radius += delta * Pulse.SPEED
+	for contact: Contact in wave.contacts:
+		if previous <= contact.distance and contact.distance < wave.radius:
+			var energy: Array[float] = contact.outline.energy
+			energy[contact.index] = maxf(energy[contact.index], pulse.strength)
+	var shade: float = pulse.strength * (1.0 - smoothstep(0.65, 1.0, wave.radius / pulse.reach))
+	var front: Vector3 = pulse.origin.direction_to(eye)
+	for i: int in SEGMENTS:
+		if wave.radius <= wave.limits[i]:
+			_arc(pulse.origin, pulse.normal, wave.radius, i, shade)
+		if wave.radius < pulse.origin.distance_to(eye) and pulse.normal != front:
+			_arc(pulse.origin, front, wave.radius, i, shade * 0.72)
+
+
+func _arc(origin: Vector3, normal: Vector3, radius: float, i: int, shade: float) -> void:
+	_line(
+		origin + _direction(normal, i) * radius, origin + _direction(normal, i + 1) * radius, shade
+	)
+
+
+func _line(a: Vector3, b: Vector3, shade: float) -> void:
+	if not _drawing:
+		_ink.surface_begin(Mesh.PRIMITIVE_LINES)
+		_drawing = true
+	_ink.surface_set_color(Color(shade, shade, shade))
+	_ink.surface_add_vertex(a)
+	_ink.surface_add_vertex(b)
