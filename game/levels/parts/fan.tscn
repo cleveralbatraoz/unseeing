@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/parts/fan.gd" id="1_behavior"]
+
+[sub_resource type="CylinderMesh" id="Base"]
+top_radius = 0.2
+bottom_radius = 0.22
+height = 0.06
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Pole"]
+top_radius = 0.028
+bottom_radius = 0.034
+height = 1.09
+radial_segments = 10
+rings = 0
+
+[sub_resource type="BoxMesh" id="Motor"]
+size = Vector3(0.16, 0.16, 0.24)
+
+[sub_resource type="TorusMesh" id="Guard"]
+inner_radius = 0.4
+outer_radius = 0.44
+rings = 32
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="Axle"]
+top_radius = 0.055
+bottom_radius = 0.064
+height = 0.14
+radial_segments = 12
+rings = 0
+
+[sub_resource type="BoxMesh" id="Blade"]
+size = Vector3(0.35, 0.104, 0.016)
+
+[node name="Fan" type="Node3D" node_paths=PackedStringArray("spinner")]
+script = ExtResource("1_behavior")
+spinner = NodePath("Pivot/Spinner")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, 0)
+mesh = SubResource("Base")
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.605, 0)
+mesh = SubResource("Pole")
+
+[node name="Pivot" type="Node3D" parent="."]
+position = Vector3(0, 1.15, 0)
+
+[node name="Motor" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 0, 0.1)
+mesh = SubResource("Motor")
+
+[node name="Guard" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 0, -0.1)
+rotation = Vector3(1.5707963, 0, 0)
+mesh = SubResource("Guard")
+
+[node name="Spinner" type="Node3D" parent="Pivot"]
+position = Vector3(0, 0, -0.1)
+
+[node name="Axle" type="MeshInstance3D" parent="Pivot/Spinner"]
+position = Vector3(0, 0, 0.027)
+rotation = Vector3(1.5707963, 0, 0)
+mesh = SubResource("Axle")
+
+[node name="BladeA" type="MeshInstance3D" parent="Pivot/Spinner"]
+position = Vector3(0.215, 0, 0)
+mesh = SubResource("Blade")
+
+[node name="BladeB" type="MeshInstance3D" parent="Pivot/Spinner"]
+position = Vector3(-0.1075, 0.18619546, 0)
+rotation = Vector3(0, 0, 2.0943951)
+mesh = SubResource("Blade")
+
+[node name="BladeC" type="MeshInstance3D" parent="Pivot/Spinner"]
+position = Vector3(-0.1075, -0.18619546, 0)
+rotation = Vector3(0, 0, -2.0943951)
+mesh = SubResource("Blade")

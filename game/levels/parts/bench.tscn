@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="BoxMesh_Top"]
+size = Vector3(2, 0.08, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_NearLeft"]
+size = Vector3(0.08, 0.82, 0.08)
+
+[node name="Bench" type="Node3D"]
+
+[node name="Top" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.86, 0)
+mesh = SubResource("BoxMesh_Top")
+
+[node name="NearLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.92, 0.41, 0.27)
+mesh = SubResource("BoxMesh_NearLeft")
+
+[node name="NearRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.92, 0.41, 0.27)
+mesh = SubResource("BoxMesh_NearLeft")
+
+[node name="FarLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.92, 0.41, -0.27)
+mesh = SubResource("BoxMesh_NearLeft")
+
+[node name="FarRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.92, 0.41, -0.27)
+mesh = SubResource("BoxMesh_NearLeft")

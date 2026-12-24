@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="BoxMesh_Shell"]
+size = Vector3(0.7, 0.8, 0.62)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_Flue"]
+top_radius = 0.09
+bottom_radius = 0.09
+height = 2.2
+radial_segments = 12
+rings = 0
+
+[node name="Stove" type="Node3D"]
+
+[node name="Shell" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.4, 0)
+mesh = SubResource("BoxMesh_Shell")
+
+[node name="Flue" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.9, 0)
+mesh = SubResource("CylinderMesh_Flue")

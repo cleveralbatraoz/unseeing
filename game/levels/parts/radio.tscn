@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/parts/radio.gd" id="1_behavior"]
+
+[sub_resource type="BoxMesh" id="Case"]
+size = Vector3(0.44, 0.26, 0.2)
+
+[sub_resource type="TorusMesh" id="Grille"]
+inner_radius = 0.058
+outer_radius = 0.086
+rings = 24
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="Tuner"]
+size = Vector3(0.15, 0.05, 0.014)
+
+[sub_resource type="CylinderMesh" id="Dial"]
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.026
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Antenna"]
+top_radius = 0.005
+bottom_radius = 0.009
+height = 0.56
+radial_segments = 8
+rings = 0
+
+[node name="Radio" type="Node3D" node_paths=PackedStringArray("speaker")]
+script = ExtResource("1_behavior")
+speaker = NodePath("Speaker")
+
+[node name="Case" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.13, 0)
+mesh = SubResource("Case")
+
+[node name="Speaker" type="MeshInstance3D" parent="."]
+position = Vector3(-0.11, 0.14, -0.1)
+rotation = Vector3(1.5707963, 0, 0)
+mesh = SubResource("Grille")
+
+[node name="Tuner" type="MeshInstance3D" parent="."]
+position = Vector3(0.11, 0.195, -0.101)
+mesh = SubResource("Tuner")
+
+[node name="Volume" type="MeshInstance3D" parent="."]
+position = Vector3(0.055, 0.075, -0.105)
+rotation = Vector3(1.5707963, 0, 0)
+mesh = SubResource("Dial")
+
+[node name="Tuning" type="MeshInstance3D" parent="."]
+position = Vector3(0.165, 0.075, -0.105)
+rotation = Vector3(1.5707963, 0, 0)
+mesh = SubResource("Dial")
+
+[node name="Antenna" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, 0.524, 0.088)
+rotation = Vector3(0.32, 0, 0)
+mesh = SubResource("Antenna")

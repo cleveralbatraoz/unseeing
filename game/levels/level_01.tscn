@@ -1,0 +1,397 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level.gd" id="level"]
+[ext_resource type="Script" path="res://echo/acoustics.gd" id="acoustics"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
+
+[ext_resource type="PackedScene" path="res://levels/parts/fan.tscn" id="1_fan"]
+[ext_resource type="PackedScene" path="res://levels/parts/radio.tscn" id="2_radio"]
+[ext_resource type="PackedScene" path="res://levels/parts/cat.tscn" id="3_cat"]
+[ext_resource type="PackedScene" path="res://levels/parts/wall.tscn" id="4_wall"]
+[ext_resource type="PackedScene" path="res://levels/parts/table.tscn" id="5_table"]
+[ext_resource type="PackedScene" path="res://levels/parts/chair.tscn" id="6_chair"]
+[ext_resource type="PackedScene" path="res://levels/parts/shelf.tscn" id="7_shelf"]
+[ext_resource type="PackedScene" path="res://levels/parts/stove.tscn" id="8_stove"]
+[ext_resource type="PackedScene" path="res://levels/parts/bed.tscn" id="9_bed"]
+[ext_resource type="PackedScene" path="res://levels/parts/bench.tscn" id="10_bench"]
+[ext_resource type="PackedScene" path="res://levels/parts/rack.tscn" id="11_rack"]
+[ext_resource type="PackedScene" path="res://levels/parts/stand.tscn" id="12_stand"]
+[ext_resource type="PackedScene" path="res://levels/parts/workbench.tscn" id="13_workbench"]
+[ext_resource type="PackedScene" path="res://levels/parts/column.tscn" id="14_column"]
+[ext_resource type="PackedScene" path="res://levels/parts/crate.tscn" id="15_crate"]
+[ext_resource type="PackedScene" path="res://levels/parts/ramp.tscn" id="16_ramp"]
+
+[sub_resource type="BoxMesh" id="Slab"]
+size = Vector3(28, 0.1, 28)
+
+[node name="Level01" type="Node3D" node_paths=PackedStringArray("player", "spawn", "acoustics")]
+script = ExtResource("level")
+player = NodePath("Player")
+spawn = NodePath("Spawn")
+acoustics = NodePath("Acoustics")
+
+[node name="Acoustics" type="Node3D" parent="."]
+script = ExtResource("acoustics")
+
+[node name="Player" parent="." node_paths=PackedStringArray("acoustics") instance=ExtResource("player")]
+acoustics = NodePath("../Acoustics")
+
+[node name="Fan" parent="." node_paths=PackedStringArray("acoustics") instance=ExtResource("1_fan")]
+acoustics = NodePath("../Acoustics")
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.6, 0, 4.4)
+
+[node name="Radio" parent="." node_paths=PackedStringArray("acoustics") instance=ExtResource("2_radio")]
+acoustics = NodePath("../Acoustics")
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21.4, 0.78, 3.4)
+
+[node name="Cat" parent="." node_paths=PackedStringArray("acoustics") instance=ExtResource("3_cat")]
+acoustics = NodePath("../Acoustics")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.8, 0, 7.6)
+
+[node name="Spawn" type="Marker3D" parent="."]
+transform = Transform3D(-0.32328957, 0, -0.94630009, 0, 1, 0, 0.94630009, 0, -0.32328957, 3, 0, 4)
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(14, -0.05, 14)
+mesh = SubResource("Slab")
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+position = Vector3(14, 3.05, 14)
+mesh = SubResource("Slab")
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="BorderNorth" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(14, 1.5, 0.6)
+scale = Vector3(27.1, 1, 1)
+
+[node name="BorderEast" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(27.4, 1.5, 14)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(27.1, 1, 1)
+
+[node name="BorderSouth" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(14, 1.5, 27.4)
+scale = Vector3(27.1, 1, 1)
+
+[node name="BorderWest" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(0.6, 1.5, 14)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(27.1, 1, 1)
+
+[node name="DividerA" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(6.4, 1.5, 4.3)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(7.7, 1, 1)
+
+[node name="DividerB" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(6.4, 1.5, 15.9)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(7.3, 1, 1)
+
+[node name="FanRoomSouth" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(10.2, 1.5, 8)
+scale = Vector3(7.9, 1, 1)
+
+[node name="InnerEast" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(14, 1.5, 11.8)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(7.9, 1, 1)
+
+[node name="InnerSouth" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(11.5, 1.5, 15.6)
+scale = Vector3(5.3, 1, 1)
+
+[node name="WestNook" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(2.3, 1.5, 13)
+scale = Vector3(3.7, 1, 1)
+
+[node name="PartyEastA" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(19.4, 1.5, 5.3)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(9.7, 1, 1)
+
+[node name="PartyEastB" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(19.4, 1.5, 16.2)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(6.7, 1, 1)
+
+[node name="RadioRoomWest" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(21, 1.5, 8)
+scale = Vector3(3.5, 1, 1)
+
+[node name="RadioRoomEast" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(26.2, 1.5, 8)
+scale = Vector3(2.7, 1, 1)
+
+[node name="PartySouthWest" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(5.3, 1.5, 19.4)
+scale = Vector3(9.7, 1, 1)
+
+[node name="PartySouthEast" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(16.2, 1.5, 19.4)
+scale = Vector3(6.7, 1, 1)
+
+[node name="WorkshopEast" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(8, 1.5, 24.9)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(5.3, 1, 1)
+
+[node name="StoreNorth" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(17.7, 1.5, 22.4)
+scale = Vector3(7.7, 1, 1)
+
+[node name="StoreEast" parent="Walls" instance=ExtResource("4_wall")]
+position = Vector3(21.4, 1.5, 24.9)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(5.3, 1, 1)
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Table" parent="Furniture" instance=ExtResource("5_table")]
+position = Vector3(4.6, 0, 4.9)
+
+[node name="Chair" parent="Furniture" instance=ExtResource("6_chair")]
+position = Vector3(3.9, 0, 5.55)
+
+[node name="RadioChair" parent="Furniture" instance=ExtResource("6_chair")]
+position = Vector3(22.7, 0, 3.4)
+
+[node name="Shelf" parent="Furniture" instance=ExtResource("7_shelf")]
+position = Vector3(1.15, 0, 2.7)
+
+[node name="Stove" parent="Furniture" instance=ExtResource("8_stove")]
+position = Vector3(5.6, 0, 2.2)
+
+[node name="Bed" parent="Furniture" instance=ExtResource("9_bed")]
+position = Vector3(2, 0, 16)
+
+[node name="Bench" parent="Furniture" instance=ExtResource("10_bench")]
+position = Vector3(12, 0, 10.5)
+
+[node name="Rack" parent="Furniture" instance=ExtResource("11_rack")]
+position = Vector3(16.2, 0, 10)
+
+[node name="RadioTable" parent="Furniture" instance=ExtResource("12_stand")]
+position = Vector3(21.4, 0, 3.4)
+
+[node name="Workbench" parent="Furniture" instance=ExtResource("13_workbench")]
+position = Vector3(2.4, 0, 21)
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="NookBarrel" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(3.3, 0.425, 18.3)
+scale = Vector3(0.6, 0.85, 0.6)
+
+[node name="FanCrateNear" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(11, 0.35, 4.4)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="FanCrateNorth" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(12.6, 0.3, 3.3)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="FanCrateSouth" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(12.6, 0.3, 5.5)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="FanPost" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(14.5, 0.5, 4.4)
+scale = Vector3(0.5, 1, 0.5)
+
+[node name="FanRoomBarrel" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(7.6, 0.45, 2)
+scale = Vector3(0.6, 0.9, 0.6)
+
+[node name="PipeA" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(16, 1.45, 1.25)
+scale = Vector3(0.14, 2.9, 0.14)
+
+[node name="PipeB" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(16.4, 1.45, 1.25)
+scale = Vector3(0.14, 2.9, 0.14)
+
+[node name="PipeC" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(16.8, 1.45, 1.25)
+scale = Vector3(0.14, 2.9, 0.14)
+
+[node name="FanCrateStack1" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(17.8, 0.275, 6.2)
+scale = Vector3(0.55, 0.55, 0.55)
+
+[node name="FanCrateStack2" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(17.8, 0.775, 6.2)
+scale = Vector3(0.45, 0.45, 0.45)
+
+[node name="HallPillarNorth" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(9, 1.5, 11)
+scale = Vector3(0.44, 3, 0.44)
+
+[node name="HallPillarSouth" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(9, 1.5, 15)
+scale = Vector3(0.44, 3, 0.44)
+
+[node name="HallRamp" parent="Props" instance=ExtResource("16_ramp")]
+position = Vector3(8, 0.225, 17.5)
+scale = Vector3(1.4, 0.45, 1)
+
+[node name="HallPlatform" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(9.3, 0.225, 17.5)
+scale = Vector3(1.2, 0.45, 1)
+
+[node name="HallPlank" parent="Props" instance=ExtResource("16_ramp")]
+position = Vector3(13.2, 0.85, 12)
+scale = Vector3(1.3, 1.7, 0.28)
+
+[node name="EastBarrelA" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(15.4, 0.475, 13.5)
+scale = Vector3(0.64, 0.95, 0.64)
+
+[node name="EastBarrelB" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(16.2, 0.475, 13.9)
+scale = Vector3(0.64, 0.95, 0.64)
+
+[node name="CorridorPipeA" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(26.6, 1.45, 10.5)
+scale = Vector3(0.2, 2.9, 0.2)
+
+[node name="CorridorPipeB" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(26.6, 1.45, 11.1)
+scale = Vector3(0.2, 2.9, 0.2)
+
+[node name="CorridorCrate" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(21.5, 0.25, 15.8)
+scale = Vector3(0.5, 0.5, 0.5)
+
+[node name="CorridorRamp" parent="Props" instance=ExtResource("16_ramp")]
+position = Vector3(23.5, 0.3, 17)
+scale = Vector3(1.6, 0.6, 1.2)
+
+[node name="CorridorPillar" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(23.4, 1.5, 12)
+scale = Vector3(0.5, 3, 0.5)
+
+[node name="CorridorStack1" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(20.6, 0.3, 15)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="CorridorStack2" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(20.6, 0.9, 15)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="RadioPillar" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(24, 1.5, 4.2)
+scale = Vector3(0.48, 3, 0.48)
+
+[node name="RadioBarrelA" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(25, 0.45, 1.6)
+scale = Vector3(0.6, 0.9, 0.6)
+
+[node name="RadioBarrelB" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(25.8, 0.45, 2.4)
+scale = Vector3(0.6, 0.9, 0.6)
+
+[node name="RadioBarrelC" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(24.6, 0.45, 6.4)
+scale = Vector3(0.6, 0.9, 0.6)
+
+[node name="RadioCrate" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(26.3, 0.35, 5.2)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="RadioRamp" parent="Props" instance=ExtResource("16_ramp")]
+position = Vector3(23, 0.275, 6.9)
+scale = Vector3(1.5, 0.55, 1)
+
+[node name="ToolBoard" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(2.4, 1.75, 19.58)
+scale = Vector3(2, 0.9, 0.06)
+
+[node name="WorkBarrelA" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(6.4, 0.475, 21.5)
+scale = Vector3(0.66, 0.95, 0.66)
+
+[node name="WorkBarrelB" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(6.9, 0.475, 22.4)
+scale = Vector3(0.66, 0.95, 0.66)
+
+[node name="WorkPillar" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(4.4, 1.5, 23.4)
+scale = Vector3(0.44, 3, 0.44)
+
+[node name="WorkRamp" parent="Props" instance=ExtResource("16_ramp")]
+position = Vector3(5, 0.35, 25.5)
+scale = Vector3(2.2, 0.7, 1.4)
+
+[node name="WorkStack1" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(7, 0.325, 26.2)
+scale = Vector3(0.65, 0.65, 0.65)
+
+[node name="WorkStack2" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(7, 0.925, 26.2)
+scale = Vector3(0.55, 0.55, 0.55)
+
+[node name="SouthPillarA" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(9.4, 1.5, 22)
+scale = Vector3(0.48, 3, 0.48)
+
+[node name="SouthPillarB" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(12.6, 1.5, 25)
+scale = Vector3(0.48, 3, 0.48)
+
+[node name="SouthCrate" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(11, 0.3, 24)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="StoreCrateSingle" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(16.3, 0.35, 23.6)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="StoreBarrelA" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(17.6, 0.45, 26.2)
+scale = Vector3(0.62, 0.9, 0.62)
+
+[node name="StoreBarrelB" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(18.4, 0.45, 26.6)
+scale = Vector3(0.62, 0.9, 0.62)
+
+[node name="StoreRamp" parent="Props" instance=ExtResource("16_ramp")]
+position = Vector3(14.9, 0.35, 26.4)
+scale = Vector3(1.6, 0.7, 1.2)
+
+[node name="StoreCrateBig" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(20.4, 0.4, 24)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="StoreStack1" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(15.2, 0.35, 23.6)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="StoreStack2" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(15.2, 1.05, 23.6)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="StoreStackEast1" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(19, 0.3, 25.6)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="StoreStackEast2" parent="Props" instance=ExtResource("15_crate")]
+position = Vector3(19, 0.9, 25.6)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="Cistern" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(25.4, 0.9, 22)
+scale = Vector3(1.4, 1.8, 1.4)
+
+[node name="YardPipeA" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(26.6, 1.45, 20.4)
+scale = Vector3(0.18, 2.9, 0.18)
+
+[node name="YardPipeB" parent="Props" instance=ExtResource("14_column")]
+position = Vector3(26.95, 1.45, 20.4)
+scale = Vector3(0.18, 2.9, 0.18)
+
+[node name="YardWedge" parent="Props" instance=ExtResource("16_ramp")]
+position = Vector3(22.9, 0.4, 25.6)
+scale = Vector3(1.8, 0.8, 1.4)

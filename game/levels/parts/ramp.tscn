@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[sub_resource type="PrismMesh" id="PrismMesh_Ramp"]
+left_to_right = 1.0
+
+[node name="Ramp" type="MeshInstance3D"]
+mesh = SubResource("PrismMesh_Ramp")
