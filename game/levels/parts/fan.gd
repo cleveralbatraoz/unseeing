@@ -17,4 +17,4 @@ func _get_configuration_warnings() -> PackedStringArray:
 func _physics_process(delta: float) -> void:
 	spinner.rotate_z(12.0 * delta)
 	if _pulse_due(delta, 0.9):
-		acoustics.emit_at(&"fan", spinner.to_global(Vector3.FORWARD * 0.12), 8.0, 0.65)
+		acoustics.emit_at(Pulse.Sound.FAN, spinner.to_global(Vector3.FORWARD * 0.12), 8.0, 0.65)

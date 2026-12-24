@@ -16,4 +16,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 func _physics_process(delta: float) -> void:
 	if _pulse_due(delta, 1.5):
-		acoustics.emit_at(&"radio", speaker.global_position - global_basis.z * 0.06, 12.0, 0.9)
+		acoustics.emit_at(
+			Pulse.Sound.RADIO, speaker.global_position - global_basis.z * 0.06, 12.0, 0.9
+		)

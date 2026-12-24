@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 	global_position -= global_basis.z * (0.44 * delta)
 	_swing(sin(_walking * PI / STEP_INTERVAL) * 0.35)
 	if _pulse_due(delta, STEP_INTERVAL):
-		acoustics.emit_at(&"step", to_global(Vector3(0, 0.04, -0.14)), 2.8, 0.35)
+		acoustics.emit_at(Pulse.Sound.STEP, to_global(Vector3(0, 0.04, -0.14)), 2.8, 0.35)
 
 
 func _swing(angle: float) -> void:
