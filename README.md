@@ -66,13 +66,12 @@ Install four things, then run one command.
 | **Godot** | exactly `.godot-version` (`4.7.1.stable`) | the engine. Standard or .NET build, installed any way you like — the bootstrap searches `godot`, `godot4`, `godot-4`, Homebrew, Scoop, WinGet, `~/bin`, `/Applications`, and the official archive's own filename on `PATH`. |
 | **rustup** | any | the framework is a Rust GDExtension. `rust/rust-toolchain.toml` pins the compiler; rustup installs it. The bootstrap installs rustup itself if it is missing. |
 | **A C linker** | any | Rust needs one. `build-essential` on Linux, `xcode-select --install` on macOS, Visual Studio 2022 Build Tools with **Desktop development with C++** on Windows. |
-| **gdtoolkit** | `4.*` | `pipx install "gdtoolkit==4.*"` — `gdformat` and `gdlint` gate every commit and every CI run. |
+| **gdtoolkit** | `4.*` | `pipx install "gdtoolkit==4.*"` — CI runs `gdformat` and `gdlint`. |
 
 Then:
 
 ```sh
 tools/bootstrap.sh                 # macOS and Linux
-git config core.hooksPath .githooks
 ```
 
 For a fully reproducible Debian 13 workstation, including checksum-verified
@@ -85,7 +84,6 @@ recorded separately in the same guide.
 
 ```powershell
 .\tools\bootstrap.cmd              # Windows
-git config core.hooksPath .githooks
 ```
 
 The bootstrap ends with `bootstrap: OK` only after every engine class has

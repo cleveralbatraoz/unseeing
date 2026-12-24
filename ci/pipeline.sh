@@ -22,9 +22,7 @@ GODOT="$(unseeing_engine_select "$DIR" "${GODOT:-}")" || {
 # Resolved here rather than beside the format stage it feeds: the check costs
 # nothing and its absence is fatal, so discovering it after the full Rust gate
 # meant paying cargo fmt + clippy + test + a release build to be told a two-
-# millisecond precondition was missing. It also mis-reads further down: the
-# pre-commit hook the hygiene suite drives refuses without these, and the suite
-# then blames whichever guard it happened to be exercising.
+# millisecond precondition was missing.
 # ~/.local/bin is pipx's default and is not on every login PATH.
 GDFORMAT="$(command -v gdformat || echo "$HOME/.local/bin/gdformat")"
 GDLINT="$(command -v gdlint || echo "$HOME/.local/bin/gdlint")"
@@ -84,9 +82,7 @@ else
   echo "ci: Windows self-tests SKIP (pwsh unavailable; Windows CI runs them)"
 fi
 
-# The test bench is vendored third-party code, so nothing else in this
-# pipeline would notice if it drifted — the pre-commit hook deliberately
-# skips game/addons/. Check it against its lock before trusting a green run.
+# Check the vendored test framework against its lock before running it.
 echo "ci: vendored gdUnit4 integrity"
 "$DIR/ci/vendor-gdunit4.sh" verify || exit 1
 

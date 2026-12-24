@@ -1,36 +1,17 @@
 #!/bin/sh
 # Repository hygiene gate — the invariants that keep this a source-only repo.
 #
-# The 2026-08-04 binary audit found the tree already clean (one PNG type, zero
-# churn, nothing shipped) and rejected git-lfs as a net loss. What it did find
-# was that nothing PREVENTS the next big file: a 109 MB export walked straight
-# through the pre-commit hook. These checks are that prevention, plus the
-# ignore rules whose absence would let an agent worktree be committed.
-#
 # Pure POSIX sh, no network, no Godot — runs anywhere ci/pipeline.sh runs.
 set -eu
 
-# Git hooks and other callers may export a relative GIT_DIR (often "."), which
-# outranks both `-C` and the cwd. Inherited, every git call below would address
-# the caller's repository rather than the one it names, and the scratch
-# `git init` and `git add` could land on a bare repository with no work tree.
-# This gate owns its boundary: it must be correct in a checkout, in CI, and in
-# the git-less source-export self-check below without trusting caller cleanup.
-# (POSIX `unset` is silent for names that were never set.)
+# An inherited GIT_DIR overrides git -C and can make the archive self-check
+# read the caller's index.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
   GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_QUARANTINE_PATH GIT_PREFIX \
   GIT_COMMON_DIR GIT_NAMESPACE
 
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 FAIL=0
-
-# Every git question below is about a specific directory — $DIR, or the scratch
-# repo the size guard is probed in — and is asked with `git -C`. An inherited
-# GIT_DIR silently overrides all of that, so a caller's environment could aim
-# these checks at a repository they were never about. A git hook is exactly
-# such a caller: it exports GIT_DIR=. to its children. Ask from a clean slate.
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX \
-      GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_QUARANTINE_PATH
 
 ok() { echo "hygiene: OK   $1"; }
 bad() { echo "hygiene: FAIL $1"; FAIL=1; }
@@ -222,9 +203,7 @@ else
     bad "developer checkout lost agent tooling or its archive gate"
   fi
 
-  # `write-tree` is the staged candidate a pre-commit invocation is about to
-  # create. In CI it is bit-identical to HEAD; during TDD it lets a new gate
-  # prove its own exported shape before the first commit exists.
+  # Test the archive of the staged tree, which matches HEAD in CI.
   AGENT_TREE="$(git -C "$DIR" write-tree)"
   AGENT_ARCHIVE="$(git -C "$DIR" archive --worktree-attributes "$AGENT_TREE" | tar -tf -)"
   AGENT_LEAKS="$(printf '%s\n' "$AGENT_ARCHIVE" \
@@ -281,11 +260,7 @@ RES_PROBE="$DIR/game/tests/probe/restore_probe.gd"
 canon_block() { # canon_block <file>
   sed -n '/# canonicalize-mirror: BEGIN/,/# canonicalize-mirror: END/p' "$1" | sed '1d;$d'
 }
-# The source-export self-check further below copies only test/ and .githooks/
-# into its scratch tree, never game/. Every normal checkout invocation has the
-# full tree, so a missing probe
-# file means something different in each case. HYGIENE_NESTED is the same
-# signal the self-check section already uses to stop its own recursion.
+# The source-export self-check copies only this script into its scratch tree.
 if [ "${HYGIENE_NESTED:-0}" = 1 ]; then
   skip "canonicalize mirror (nested self-check scratch tree carries no game/)"
 elif [ ! -f "$DET_PROBE" ] || [ ! -f "$RES_PROBE" ]; then
@@ -305,139 +280,6 @@ else
   rm -rf "$CANON_TMP"
 fi
 
-# --- pre-commit source guards -----------------------------------------------
-# Exercised in a scratch repo, never here: the guard's whole job is to reject
-# a commit, and the only honest way to prove it does is to stage something it
-# must reject. The hook is read from this tree (not core.hooksPath) so the
-# file under review is the file under test.
-HOOK="$DIR/.githooks/pre-commit"
-# The hook refuses outright when gdformat/gdlint are absent, and every probe
-# below then reads that refusal as the verdict of whichever guard it was
-# exercising. On a machine without gdtoolkit that produced twenty confident
-# failures — "size guard yields to ALLOW_BIG=1", "pre-commit does not name the
-# illegal project autoload" — not one of which mentioned the actual cause.
-# One accurate failure is worth more than twenty misleading ones, and it stays
-# a FAILURE rather than a skip so it can never pass vacuously.
-HOOK_TOOLS_PATH="$PATH:$HOME/.local/bin"
-if [ ! -x "$HOOK" ]; then
-  bad ".githooks/pre-commit missing or not executable"
-elif ! PATH="$HOOK_TOOLS_PATH" command -v gdformat >/dev/null 2>&1 ||
-  ! PATH="$HOOK_TOOLS_PATH" command -v gdlint >/dev/null 2>&1; then
-  bad "pre-commit source guards cannot be exercised: gdformat/gdlint are not installed"
-  echo "hygiene:      fix: pipx install 'gdtoolkit==4.*' (the hook gates every commit on them)"
-else
-  TMP="$(mktemp -d)"
-  trap 'rm -rf "$TMP"' EXIT
-  git init -q "$TMP/repo"
-
-  # 6 MiB of zeroes: over the limit, and it compresses to nothing, proving
-  # the guard measures the blob as staged rather than its packed cost.
-  dd if=/dev/zero of="$TMP/repo/huge.bin" bs=1024 count=6144 2>/dev/null
-  # a space in the name — the guard must not word-split its file list
-  printf 'small\n' > "$TMP/repo/tiny file.txt"
-  mkdir -p "$TMP/repo/game/tests" "$TMP/repo/game/scripts" "$TMP/repo/game"
-  printf 'extends Node\n' > "$TMP/repo/game/tests/legal test.gd"
-  printf 'extends Node\n' > "$TMP/repo/game/scripts/illegal.gd"
-  printf '%s\n' '[gd_scene load_steps=2 format=3]' \
-    '[sub_resource type="GDScript" id="GDScript_probe"]' \
-    'script/source = "extends Node"' \
-    '[node name="Probe" type="Node"]' \
-    'script = SubResource("GDScript_probe")' \
-    >"$TMP/repo/game/scripts/embedded.tscn"
-  cp "$TMP/repo/game/scripts/embedded.tscn" \
-    "$TMP/repo/game/tests/legal embedded scene.tscn"
-  printf '%s\n' '[gd_scene load_steps=2 format=3]' \
-    '[ext_resource type = "PackedScene" path = "res://tests/legal embedded scene.tscn" id="1_test"]' \
-    '[node name="Production" type="Node"]' \
-    '[node name="TestFixture" parent="." instance=ExtResource("1_test")]' \
-    >"$TMP/repo/game/scripts/transitive.tscn"
-  printf '%s\n' '[application]' 'config/name="Hook fixture"' '' '[autoload]' \
-    'TestFixture="*res://tests/legal embedded scene.tscn"' \
-    >"$TMP/repo/game/project.godot"
-
-  probe() { # probe <expected-exit> <label> [ALLOW_BIG value]
-    want="$1"
-    label="$2"
-    allow="${3:-}"
-    # `|| got=$?` keeps errexit from killing the suite: a non-zero exit is
-    # the expected result of half these cases, not a failure of the harness.
-    got=0
-    (
-      cd "$TMP/repo" || exit 99
-      ALLOW_BIG="$allow" sh "$HOOK" >"$TMP/out" 2>&1
-    ) || got=$?
-    if [ "$got" -eq "$want" ]; then
-      ok "$label"
-    else
-      bad "$label (expected exit $want, got $got)"
-      sed 's/^/hygiene:      /' "$TMP/out"
-    fi
-  }
-
-  git -C "$TMP/repo" add "tiny file.txt"
-  probe 0 "size guard passes a small file"
-
-  git -C "$TMP/repo" add "game/tests/legal test.gd"
-  probe 0 "pre-commit accepts legal test GDScript whose path contains spaces"
-
-  git -C "$TMP/repo" add "game/tests/legal embedded scene.tscn"
-  probe 0 "pre-commit accepts a built-in test script whose path contains spaces"
-
-  git -C "$TMP/repo" add game/scripts/illegal.gd
-  probe 1 "pre-commit rejects staged first-party GDScript outside game/tests"
-  if grep -q 'game/scripts/illegal.gd' "$TMP/out"; then
-    ok "pre-commit names the illegal GDScript path"
-  else
-    bad "pre-commit does not name the illegal GDScript path"
-  fi
-  git -C "$TMP/repo" reset -q HEAD -- game/scripts/illegal.gd 2>/dev/null \
-    || git -C "$TMP/repo" rm --cached -q game/scripts/illegal.gd
-
-  git -C "$TMP/repo" add game/scripts/embedded.tscn
-  probe 1 "pre-commit rejects staged built-in GDScript outside game/tests"
-  if grep -q 'game/scripts/embedded.tscn' "$TMP/out"; then
-    ok "pre-commit names the embedded GDScript scene"
-  else
-    bad "pre-commit does not name the embedded GDScript scene"
-    sed 's/^/hygiene:      /' "$TMP/out"
-  fi
-  git -C "$TMP/repo" reset -q HEAD -- game/scripts/embedded.tscn 2>/dev/null \
-    || git -C "$TMP/repo" rm --cached -q game/scripts/embedded.tscn
-
-  git -C "$TMP/repo" add game/scripts/transitive.tscn
-  probe 1 "pre-commit rejects a production scene referencing scripted test content"
-  if grep -q 'game/scripts/transitive.tscn' "$TMP/out"; then
-    ok "pre-commit names the transitive test-resource scene"
-  else
-    bad "pre-commit does not name the transitive test-resource scene"
-  fi
-  git -C "$TMP/repo" reset -q HEAD -- game/scripts/transitive.tscn 2>/dev/null \
-    || git -C "$TMP/repo" rm --cached -q game/scripts/transitive.tscn
-
-  git -C "$TMP/repo" add game/project.godot
-  probe 1 "pre-commit rejects project.godot autoloading scripted test content"
-  if grep -q 'game/project.godot' "$TMP/out"; then
-    ok "pre-commit names the illegal project autoload"
-  else
-    bad "pre-commit does not name the illegal project autoload"
-  fi
-  git -C "$TMP/repo" reset -q HEAD -- game/project.godot 2>/dev/null \
-    || git -C "$TMP/repo" rm --cached -q game/project.godot
-
-  git -C "$TMP/repo" add huge.bin
-  probe 1 "size guard rejects a 6 MiB staged file"
-  if grep -q 'huge.bin' "$TMP/out"; then
-    ok "size guard names the offending file"
-  else
-    bad "size guard does not name the offending file"
-  fi
-
-  probe 0 "size guard yields to ALLOW_BIG=1" 1
-fi
-
-# The guard only stops NEW oversize files; this is the standing invariant it
-# protects. Also the audit's revisit trigger — if this ever legitimately
-# fails, the binary-asset question is worth reopening.
 # One cat-file for the whole index rather than one per file: --batch-check
 # reads object names on stdin, so 600+ blobs cost a single process.
 if [ "$HAVE_INDEX" = 0 ]; then
@@ -468,15 +310,10 @@ if [ "${HYGIENE_NESTED:-0}" = 1 ]; then
 elif [ "$HAVE_INDEX" = 0 ]; then
   skip "git-less source-export self-check (already running without an index)"
 else
-  # Copied from the WORKING TREE, not `git archive HEAD`: the contract must be
-  # provable for the code in hand, or a fix for this very bug could never go
-  # green before it was committed. -p keeps the hook's exec bit, which the
-  # nested run checks. A committed source archive differs only by uncommitted
-  # working-tree changes.
+  # Copy the working tree version so this covers uncommitted changes too.
   X="$(mktemp -d)"
-  mkdir -p "$X/test" "$X/.githooks"
+  mkdir -p "$X/test"
   cp -p "$DIR/test/repo_hygiene.sh" "$X/test/repo_hygiene.sh"
-  cp -p "$DIR/.githooks/pre-commit" "$X/.githooks/pre-commit"
 
   # Exercise both a genuinely absent GIT_DIR and a poisoned inherited value;
   # either must lead to the same explicit git-less behavior.

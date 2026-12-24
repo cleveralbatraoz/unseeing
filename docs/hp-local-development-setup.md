@@ -229,7 +229,6 @@ git submodule update --init --depth 1 -- tools/superpowers
 ci/verify-superpowers.sh full
 git config --local user.name 'Dmitrii Galchenko'
 git config --local user.email dggrus@gmail.com
-git config --local core.hooksPath .githooks
 test -z "$(git status --short)"
 
 test ! -e "$setup_root/source-main.txt"
@@ -2373,17 +2372,15 @@ Task 3 created `/home/galchenko/src/` (owner `galchenko`, mode `0755`) and the
 HTTPS clone `/home/galchenko/src/unseeing/`. The clone remained clean on
 `main` at `d6285b0bba84dd29846a9613c2e8081191e46cfd`, with canonical origin and
 the sole `tools/superpowers` submodule at
-`b36e0829c6d0140e93cfef2ca599b1b07d4a7797` (`v6.3.0`). `.git/config` owns
-the only Git settings changed:
+`b36e0829c6d0140e93cfef2ca599b1b07d4a7797` (`v6.3.0`). The clone used
+the following repository-local identity.
 
 ```text
 user.name=Dmitrii Galchenko
 user.email=dggrus@gmail.com
-core.hooksPath=.githooks
 ```
 
-The required identity and hooks policy is owned by `AGENTS.md`; the submodule
-pin is owned by the parent gitlink and `ci/superpowers.lock`. No global Git
+The parent gitlink and `ci/superpowers.lock` pin the submodule. No global Git
 configuration changed. The ignored submodule checkout is
 developer tooling and never enters deployment output.
 

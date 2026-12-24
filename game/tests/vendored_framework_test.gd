@@ -1,8 +1,7 @@
 extends GdUnitTestSuite
 ## The test bench must not rewrite itself. gdUnit4 ships an in-editor updater
 ## that polls GitHub on every project open and, on one click, deletes
-## res://addons/gdUnit4/ and unpacks an unreviewed release over it — bypassing
-## review entirely, since the pre-commit hook deliberately skips game/addons/.
+## res://addons/gdUnit4/ and unpacks an unreviewed release over it.
 ## Upstream gates that whole path behind one project setting, so the setting is
 ## the seam we hold: pinned off, and pinned *in the project file*, because a
 ## value that only exists at runtime would be recreated as true on next open.
