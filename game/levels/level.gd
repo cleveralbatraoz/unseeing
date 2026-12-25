@@ -26,7 +26,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 func _ready() -> void:
 	if Engine.is_editor_hint() or not _get_configuration_warnings().is_empty():
 		set_physics_process(false)
-		set_process_unhandled_input(false)
 		return
 	_dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_dark.albedo_color = Color.BLACK
@@ -66,12 +65,3 @@ func _physics_process(_delta: float) -> void:
 		player.global_transform = spawn.global_transform
 		player.velocity = Vector3.ZERO
 		player.tap()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.is_pressed() or event.is_echo():
-		return
-	if (event as InputEventKey).physical_keycode != KEY_R:
-		return
-	if get_tree().reload_current_scene() != OK:
-		push_error("Could not restart the level.")
