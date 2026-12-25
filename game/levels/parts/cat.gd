@@ -1,11 +1,12 @@
 @tool
 extends SoundSource
 
-@export var front_left: Node3D
-@export var front_right: Node3D
-@export var hind_left: Node3D
-@export var hind_right: Node3D
-@export var tail: Node3D
+const TURN_TIME: float = 1.25
+
+@export var rig: CatRig:
+	set(value):
+		rig = value
+		update_configuration_warnings()
 
 @export_group("Movement")
 @export_range(0.05, 3.0, 0.01, "suffix:m/s") var walk_speed: float = 0.44
@@ -15,6 +16,9 @@ extends SoundSource
 var _time: float = 0.0
 var _walking: float = 0.0
 var _turn: float = 0.0
+var _side: float = 1.0
+var _phase: float = 0.0
+var _stride: float = 0.0
 
 
 func _init() -> void:
@@ -26,44 +30,46 @@ func _init() -> void:
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings: PackedStringArray = super()
-	if not (front_left and front_right and hind_left and hind_right and tail):
-		warnings.append_array(["Assign all four legs and the tail."])
+	if not rig:
+		warnings.append_array(["Assign the cat rig."])
 	return warnings
 
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	tail.rotation.z = sin(_time * 3.0) * 0.28
-	if _turn > 0.0:
-		var angle: float = minf(_turn, 3.0 * delta)
-		rotate_y(angle)
-		_turn -= angle
-		return
-	if _walking >= steps_before_turn * step_interval or _blocked():
-		_turn = PI
+	if _turn <= 0.0 and (_walking >= steps_before_turn * step_interval or _blocked()):
+		_turn = TURN_TIME
 		_walking = 0.0
-		_swing(0.0)
-		return
-	_walking += delta
-	global_position -= global_basis.z * (walk_speed * delta)
-	_swing(sin(_walking * PI / step_interval) * 0.35)
-	if _pulse_due(delta, step_interval):
-		_emit(Pulse.Sound.STEP, to_global(Vector3(0, 0.04, -0.14)))
-
-
-func _swing(angle: float) -> void:
-	front_left.rotation.x = angle
-	hind_right.rotation.x = angle
-	front_right.rotation.x = -angle
-	hind_left.rotation.x = -angle
+		_side = -_side
+	var turn: float = 0.0
+	var stride: float = 0.0
+	var step: bool = false
+	if _turn > 0.0:
+		var previous: float = _turn / TURN_TIME
+		_turn = maxf(0.0, _turn - delta)
+		var remaining: float = _turn / TURN_TIME
+		rotate_y(_side * PI * (smoothstep(0.0, 1.0, previous) - smoothstep(0.0, 1.0, remaining)))
+		turn = _side * sin(PI * remaining)
+		_phase += 3.0 * (previous - remaining)
+	else:
+		_walking += delta
+		global_position -= global_basis.z * (walk_speed * delta)
+		_phase += delta / (2.0 * step_interval)
+		stride = minf(0.32, 2.0 * step_interval * walk_speed)
+		step = _pulse_due(delta, step_interval)
+	_phase = fposmod(_phase, 1.0)
+	_stride = move_toward(_stride, stride, 1.8 * delta)
+	rig.walk(_time, _phase, _stride, turn)
+	if step:
+		_emit(Pulse.Sound.STEP, rig.front_contact(_phase))
 
 
 func _blocked() -> bool:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	for side: int in range(-1, 2):
-		var origin: Vector3 = to_global(Vector3(side * 0.08, 0.16, 0))
+		var origin: Vector3 = to_global(Vector3(side * 0.13, 0.16, 0))
 		var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-			origin, origin - global_basis.z * 0.44, 1
+			origin, origin - global_basis.z * 0.45, 1
 		)
 		if not space.intersect_ray(ray).is_empty():
 			return true

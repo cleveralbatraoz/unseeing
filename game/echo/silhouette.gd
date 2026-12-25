@@ -1,66 +1,76 @@
 class_name Silhouette
 extends Node3D
 
-const FIRST_POSE: int = 128
-const MAX_POSES: int = 63
+const PASSES_PER_PART: int = 3
+const PRIORITIES: int = Material.RENDER_PRIORITY_MAX - Material.RENDER_PRIORITY_MIN + 1
+const SLOTS: int = floori(float(PRIORITIES) / PASSES_PER_PART)
 const LINE_WIDTH: float = 1.4
 const OFFSETS: Array[Vector2] = [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
 
-var energy: float
-var decay: float = 1.0
-var _parts: Array[MeshInstance3D] = []
-var _copies: Array[MultiMesh] = []
-var _mask: StandardMaterial3D = StandardMaterial3D.new()
+var _mask: StandardMaterial3D
+var _part: MeshInstance3D
+var _instances: MultiMesh
+var _skinned: Array[MeshInstance3D] = []
 var _ink: StandardMaterial3D = StandardMaterial3D.new()
+var _last_frame: Transform3D
+var _last_projections: Array[Transform3D] = []
 
 
-func _init(parts: Array[MeshInstance3D], tag: int, snapshot: bool) -> void:
-	_mask.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mask.albedo_color = Color.BLACK
-	_mask.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
-	_mask.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
-	_mask.stencil_reference = tag
+static func _stamp(tag: int, priority: int) -> StandardMaterial3D:
+	var mask: StandardMaterial3D = StandardMaterial3D.new()
+	mask.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mask.albedo_color = Color.BLACK
+	mask.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mask.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mask.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
+	mask.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
+	mask.stencil_reference = tag
+	mask.render_priority = priority
+	return mask
+
+
+func _init(part: MeshInstance3D, slot: int) -> void:
+	_part = part
+	var tag: int = 1 + floori(float(slot) / SLOTS)
+	var priority: int = Material.RENDER_PRIORITY_MIN + (slot % SLOTS) * PASSES_PER_PART
+	_mask = _stamp(tag, priority)
+	_mask.next_pass = _stamp(0, priority + 2)
+	_ink.render_priority = priority + 1
 	_ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_ink.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
 	_ink.stencil_flags = BaseMaterial3D.STENCIL_FLAG_READ
 	_ink.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_NOT_EQUAL
 	_ink.stencil_reference = tag
-	if snapshot:
-		_mask.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_mask.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		var pose: MeshInstance3D = _capture(parts)
-		add_child(pose)
-		_parts.append(pose)
-	else:
-		_parts = parts
-	for part: MeshInstance3D in _parts:
-		part.material_override = _mask
-		var copies: MultiMesh = MultiMesh.new()
-		copies.transform_format = MultiMesh.TRANSFORM_3D
-		copies.mesh = part.mesh
-		copies.instance_count = OFFSETS.size()
-		_copies.append(copies)
-		var outline: MultiMeshInstance3D = MultiMeshInstance3D.new()
-		outline.multimesh = copies
-		outline.material_override = _ink
-		outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(outline)
 
 
-static func _capture(parts: Array[MeshInstance3D]) -> MeshInstance3D:
-	var vertices: PackedVector3Array = PackedVector3Array()
-	for part: MeshInstance3D in parts:
-		vertices.append_array(part.global_transform * part.mesh.get_faces())
-	var arrays: Array = []
-	if arrays.resize(Mesh.ARRAY_MAX) != OK:
-		return null
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	var geometry: ArrayMesh = ArrayMesh.new()
-	geometry.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var pose: MeshInstance3D = MeshInstance3D.new()
-	pose.mesh = geometry
-	return pose
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_instance_valid(_part):
+		_part.material_overlay = _mask if is_visible_in_tree() else null
+
+
+func _ready() -> void:
+	var skeleton: Skeleton3D = _part.get_node_or_null(_part.skeleton) as Skeleton3D
+	if _part.skin and skeleton:
+		for i: int in OFFSETS.size():
+			var copy: MeshInstance3D = MeshInstance3D.new()
+			copy.mesh = _part.mesh
+			copy.skin = _part.skin
+			copy.material_override = _ink
+			copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(copy)
+			copy.skeleton = copy.get_path_to(skeleton)
+			_skinned.append(copy)
+		return
+	_instances = MultiMesh.new()
+	_instances.transform_format = MultiMesh.TRANSFORM_3D
+	_instances.mesh = _part.mesh
+	_instances.instance_count = OFFSETS.size()
+	var outline: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	outline.multimesh = _instances
+	outline.material_override = _ink
+	outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(outline)
 
 
 static func projections(camera: Camera3D) -> Array[Transform3D]:
@@ -76,16 +86,16 @@ static func projections(camera: Camera3D) -> Array[Transform3D]:
 	return transforms
 
 
-func order_pose(index: int) -> void:
-	_mask.stencil_reference = FIRST_POSE + index
-	_ink.stencil_reference = FIRST_POSE + index
-	_mask.render_priority = index * 2 + 1
-	_ink.render_priority = _mask.render_priority + 1
-
-
-func draw(projections_for_camera: Array[Transform3D]) -> void:
+func draw(projections_for_camera: Array[Transform3D], energy: float) -> void:
 	_ink.albedo_color = Color(energy, energy, energy)
-	for i: int in _parts.size():
-		var frame: Transform3D = _parts[i].global_transform
-		for j: int in projections_for_camera.size():
-			_copies[i].set_instance_transform(j, projections_for_camera[j] * frame)
+	var frame: Transform3D = _part.global_transform
+	if frame == _last_frame and projections_for_camera == _last_projections:
+		return
+	_last_frame = frame
+	_last_projections = projections_for_camera
+	for i: int in projections_for_camera.size():
+		var shifted: Transform3D = projections_for_camera[i] * frame
+		if _instances:
+			_instances.set_instance_transform(i, shifted)
+		else:
+			_skinned[i].transform = shifted

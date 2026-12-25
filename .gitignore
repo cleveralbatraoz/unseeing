@@ -2,4 +2,5 @@
 game/.godot/
 game/build/
 game/audio/
+game/models/*.glb
 game/override.cfg

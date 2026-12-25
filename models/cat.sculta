@@ -1,0 +1,80 @@
+units("mm")
+
+def ring(h, x, y, rx, ry) = (h, [(x + rx*cos(2*pi*i/20), y + ry*sin(2*pi*i/20)) for i in range(20)])
+def cross_section(y, h, width, depth) = ring(y, 0, -h, width, depth)
+def oval(x, y, z, rx, ry, rz) = icosphere(1, subdiv=2) | scale(rx, ry, rz) | move(x, y, z)
+
+_body = loft([
+    cross_section(-256, 218, 16, 24),
+    cross_section(-244, 215, 54, 60),
+    cross_section(-214, 214, 96, 95),
+    cross_section(-162, 216, 125, 122),
+    cross_section(-114, 211, 130, 125),
+    cross_section(-55, 203, 124, 120),
+    cross_section(10, 204, 115, 113),
+    cross_section(65, 213, 112, 107),
+    cross_section(125, 217, 109, 112),
+    cross_section(170, 234, 103, 113),
+    cross_section(200, 247, 86, 100),
+    cross_section(225, 258, 58, 76),
+    cross_section(235, 271, 34, 41)
+], segs=20) | rot(-90, 0, 0) | subsurf(1)
+
+_head = loft([
+    ring(210, 0, 271, 32, 39),
+    ring(220, 0, 273, 65, 66),
+    ring(245, 0, 270, 111, 92),
+    ring(275, 0, 263, 134, 101),
+    ring(300, 0, 258, 130, 103),
+    ring(322, 0, 254, 116, 104),
+    ring(355, 0, 247, 109, 97),
+    ring(384, 0, 244, 88, 81),
+    ring(403, 0, 243, 52, 48),
+    ring(410, 0, 242, 18, 19)
+], segs=20) | subsurf(1)
+_muzzle = oval(0, 346, 273, 55, 37, 35) | add(oval(0, 374, 290, 20, 17, 13))
+_ear = loft([
+    ring(338, 69, 230, 51, 43),
+    ring(374, 80, 219, 44, 37),
+    ring(406, 96, 201, 34, 27),
+    ring(444, 115, 182, 20, 16),
+    ring(466, 125, 174, 7, 7)
+], segs=16) | subsurf(1)
+_face = _head | add(_muzzle) | add(_ear) | add(mirror(_ear, x))
+
+_foreleg = loft([
+    ring(0, 52, 166, 25, 30),
+    ring(13, 52, 168, 36, 45),
+    ring(27, 52, 167, 35, 43),
+    ring(39, 52, 155, 27, 30),
+    ring(51, 52, 143, 24, 24),
+    ring(96, 54, 133, 31, 33),
+    ring(144, 55, 125, 43, 48),
+    ring(205, 54, 141, 57, 55),
+    ring(260, 45, 136, 42, 36)
+], segs=16) | subsurf(1)
+_hindleg = loft([
+    ring(0, 58, -133, 25, 31),
+    ring(13, 58, -130, 36, 45),
+    ring(27, 58, -132, 34, 43),
+    ring(40, 58, -145, 26, 29),
+    ring(55, 58, -162, 26, 28),
+    ring(86, 59, -185, 29, 33),
+    ring(110, 60, -177, 37, 47),
+    ring(154, 62, -134, 62, 78),
+    ring(210, 62, -142, 70, 83),
+    ring(260, 48, -150, 47, 51)
+], segs=16) | subsurf(1)
+
+_tail_path = nurbs([
+    (0, -195, 255), (0, -315, 268), (0, -347, 372), (0, -347, 475),
+    (0, -310, 555), (0, -218, 555), (0, -208, 495)
+], segs=32)
+_tail = sweep(circle2d(30, segs=16), _tail_path, scale_end=0.77, cap="round")
+_legs = _foreleg | add(mirror(_foreleg, x)) | add(_hindleg) | add(mirror(_hindleg, x))
+Cat = _body
+    | smooth_add(add(_face, _tail), r=22, voxel_size=8)
+    | smooth_add(_legs, r=21, voxel_size=8)
+    | subsurf(1)
+    | decimate(faces=3800)
+    | align(z, min, 0)
