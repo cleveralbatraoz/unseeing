@@ -27,7 +27,8 @@
 - Select the latest stable versions of tools and dependencies. Do not use nightly builds.
 - Pin each version in the repository. Commit the lock files. Use the same versions locally and in CI.
 - Do not write unit tests.
-- Keep only the start command in `README.md`. Do not maintain a wiki.
+- Keep only the `Build & Run` section in `README.md`. Put each command on a new line.
+- Do not maintain a wiki.
 - Write other documents only if the user tells you to do this.
 - Keep only development rules in `AGENTS.md`. Change them only if the user tells you to do this.
 
