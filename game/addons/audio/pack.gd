@@ -3,7 +3,10 @@ extends SceneTree
 
 const VERSION: String = "1.0.0"
 const SHA256: String = "c48bd5dd5ad0f7571e7657bb5c824f14031fc81913b54a54c5e4d23e00d895ba"
-const URL: String = "https://github.com/cleveralbatraoz/unseeing/releases/download/audio-v%s/unseeing-audio.zip"
+const URL: String = (
+	"https://github.com/cleveralbatraoz/unseeing/releases/download/"
+	+ "audio-v%s/unseeing-audio.zip"
+)
 const ARCHIVE: String = "res://audio/.unseeing-audio.zip"
 
 
@@ -30,6 +33,12 @@ static func install(parent: Node, on_change: Callable = Callable()) -> Error:
 	var status: Error = pack.open(ARCHIVE)
 	if status != OK:
 		return status
+	var extracted: Error = _extract(pack, on_change)
+	var closed: Error = pack.close()
+	return extracted if extracted != OK else closed
+
+
+static func _extract(pack: ZIPReader, on_change: Callable) -> Error:
 	var changed: bool = false
 	for entry: String in pack.get_files():
 		if entry.get_base_dir() != "audio" or entry.get_extension() != "wav":
@@ -46,7 +55,7 @@ static func install(parent: Node, on_change: Callable = Callable()) -> Error:
 		changed = true
 	if changed and on_change.is_valid():
 		on_change.call_deferred()
-	return pack.close()
+	return OK
 
 
 static func _download(parent: Node) -> Error:
