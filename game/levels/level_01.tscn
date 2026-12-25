@@ -52,11 +52,11 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.8, 0, 7.6)
 [node name="Spawn" type="Marker3D" parent="."]
 transform = Transform3D(-0.32328957, 0, -0.94630009, 0, 1, 0, 0.94630009, 0, -0.32328957, 3, 0, 4)
 
-[node name="Floor" type="MeshInstance3D" parent="."]
+[node name="Floor" type="MeshInstance3D" parent="." groups=["slab"]]
 position = Vector3(14, -0.05, 14)
 mesh = SubResource("Slab")
 
-[node name="Ceiling" type="MeshInstance3D" parent="."]
+[node name="Ceiling" type="MeshInstance3D" parent="." groups=["slab"]]
 visible = false
 script = ExtResource("ceiling")
 position = Vector3(14, 3.05, 14)

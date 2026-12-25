@@ -31,11 +31,11 @@ position = Vector3(4, 0, 8)
 acoustics = NodePath("../Acoustics")
 position = Vector3(12, 0, 8)
 
-[node name="Floor" type="MeshInstance3D" parent="."]
+[node name="Floor" type="MeshInstance3D" parent="." groups=["slab"]]
 position = Vector3(8, -0.05, 8)
 mesh = SubResource("Slab")
 
-[node name="Ceiling" type="MeshInstance3D" parent="."]
+[node name="Ceiling" type="MeshInstance3D" parent="." groups=["slab"]]
 visible = false
 script = ExtResource("ceiling")
 position = Vector3(8, 3.05, 8)

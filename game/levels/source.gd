@@ -7,6 +7,12 @@ extends Node3D
 		acoustics = value
 		update_configuration_warnings()
 
+@export_group("Sound", "sound_")
+@export_range(0.0, 1.0, 0.01) var sound_volume: float = 1.0
+@export_range(0.01, 1.0, 0.01) var sound_brightness: float = 1.0
+@export_range(0.1, 32.0, 0.1, "suffix:m") var sound_reach: float = 1.0
+@export_range(0.01, 1.0, 0.01) var sound_strength: float = 1.0
+
 var _remaining: float = 0.0
 
 
@@ -26,3 +32,9 @@ func _pulse_due(delta: float, interval: float) -> bool:
 		return false
 	_remaining += interval
 	return true
+
+
+func _emit(sound: Pulse.Sound, point: Vector3) -> void:
+	acoustics.emit_pulse(
+		Pulse.new(sound, point, Vector3.UP, sound_reach, sound_strength, sound_volume, self)
+	)

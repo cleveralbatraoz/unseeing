@@ -12,13 +12,16 @@ extends SoundSource
 @export_range(0.1, 2.0, 0.01, "suffix:s") var step_interval: float = 0.32
 @export_range(1, 100) var steps_before_turn: int = 8
 
-@export_group("Sound", "sound_")
-@export_range(0.1, 32.0, 0.1, "suffix:m") var sound_reach: float = 2.8
-@export_range(0.01, 1.0, 0.01) var sound_strength: float = 0.35
-
 var _time: float = 0.0
 var _walking: float = 0.0
 var _turn: float = 0.0
+
+
+func _init() -> void:
+	sound_volume = 0.15
+	sound_brightness = 0.6
+	sound_reach = 0.5
+	sound_strength = 0.17
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -45,9 +48,7 @@ func _physics_process(delta: float) -> void:
 	global_position -= global_basis.z * (walk_speed * delta)
 	_swing(sin(_walking * PI / step_interval) * 0.35)
 	if _pulse_due(delta, step_interval):
-		acoustics.emit_at(
-			Pulse.Sound.STEP, to_global(Vector3(0, 0.04, -0.14)), sound_reach, sound_strength
-		)
+		_emit(Pulse.Sound.STEP, to_global(Vector3(0, 0.04, -0.14)))
 
 
 func _swing(angle: float) -> void:
