@@ -30,7 +30,9 @@ func _ready() -> void:
 	_dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_dark.albedo_color = Color.BLACK
 	var faces: PackedVector3Array = PackedVector3Array()
-	_collect(self, faces)
+	var walls: Array[MeshInstance3D] = []
+	_collect(self, faces, walls)
+	acoustics.set_walls(walls)
 	var body: StaticBody3D = StaticBody3D.new()
 	var collider: CollisionShape3D = CollisionShape3D.new()
 	var shape: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
@@ -43,7 +45,7 @@ func _ready() -> void:
 	player.tap()
 
 
-func _collect(root: Node, faces: PackedVector3Array, solid: bool = true) -> void:
+func _collect(root: Node, faces: PackedVector3Array, walls: Array[MeshInstance3D]) -> void:
 	for child: Node in root.get_children():
 		if child == player or child == acoustics:
 			continue
@@ -51,13 +53,19 @@ func _collect(root: Node, faces: PackedVector3Array, solid: bool = true) -> void
 			var part: MeshInstance3D = child as MeshInstance3D
 			if part.mesh:
 				part.material_override = _dark
-				acoustics.view.register(part)
-				if solid:
+				var object: Node3D = part
+				while object.owner is Node3D and object.owner != self:
+					object = object.owner as Node3D
+				if part.is_in_group(&"wall"):
+					walls.append(part)
+				elif not part.is_in_group(&"slab"):
+					acoustics.view.register(object, part)
+				if not object.is_in_group(&"mobile"):
 					var frame: Transform3D = (
 						global_transform.affine_inverse() * part.global_transform
 					)
 					faces.append_array(frame * part.mesh.get_faces())
-		_collect(child, faces, solid and not child.is_in_group(&"mobile"))
+		_collect(child, faces, walls)
 
 
 func _physics_process(_delta: float) -> void:

@@ -1,24 +1,25 @@
 class_name EchoView
 extends MeshInstance3D
 
-const SEGMENTS: int = 96
+
+class Route:
+	var path: WavePath
+	var edges: Dictionary[int, float]
 
 
 class Wave:
 	var pulse: Pulse
+	var route: Route
 	var radius: float = 0.0
-	var limits: Array[float] = []
-	var contacts: Array[Contact] = []
+	var objects: Dictionary[Contours, float] = {}
 
 
-class Contact:
-	var outline: Contours
-	var index: int
-	var distance: float
-
-
-var _parts: Array[Contours] = []
+var _walls: WallLayout
+var _routes: Dictionary[SoundSource, Route] = {}
+var _boundary: WallContours
+var _objects: Dictionary[Node3D, Contours] = {}
 var _waves: Array[Wave] = []
+var _trails: Array[Silhouette] = []
 var _ink: ImmediateMesh = ImmediateMesh.new()
 var _drawing: bool = false
 
@@ -33,91 +34,115 @@ func _ready() -> void:
 	global_transform = Transform3D.IDENTITY
 
 
-func register(part: MeshInstance3D) -> void:
-	_parts.append(Contours.new(part))
+func set_walls(layout: WallLayout) -> void:
+	_walls = layout
+	_boundary = WallContours.new(layout)
+	_routes.clear()
+
+
+func register(root: Node3D, part: MeshInstance3D) -> void:
+	if not _objects.has(root):
+		_objects[root] = Contours.new(root, 1 + _objects.size() % (Silhouette.FIRST_POSE - 1))
+	var object: Contours = _objects[root]
+	object.parts.append(part)
+	if object.mobile:
+		part.hide()
+
+
+func _route(pulse: Pulse) -> Route:
+	var source: SoundSource = pulse.source
+	if source and _routes.has(source) and _routes[source].path.matches(pulse):
+		return _routes[source]
+	var route: Route = Route.new()
+	route.path = WavePath.new(_walls, pulse)
+	route.edges = _boundary.arrivals(route.path, pulse)
+	if source and not source.is_in_group(&"mobile"):
+		_routes[source] = route
+	return route
 
 
 func reveal(pulse: Pulse) -> void:
 	var wave: Wave = Wave.new()
 	wave.pulse = pulse
-	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		pulse.origin, pulse.origin, 1
-	)
-	for part: Contours in _parts:
-		var frame: Transform3D = part.target.global_transform
-		var bounds: AABB = frame * part.target.get_aabb()
-		if not bounds.grow(pulse.reach).has_point(pulse.origin):
+	if pulse.source and _objects.has(pulse.source):
+		_light(_objects[pulse.source], pulse.brightness)
+	wave.route = _route(pulse)
+	for root: Node3D in _objects:
+		if root == pulse.source:
 			continue
-		for i: int in part.energy.size():
-			var center: Vector3 = frame * part.centers[i]
-			var distance: float = center.distance_to(pulse.origin)
-			if distance > pulse.reach:
-				continue
-			ray.to = center.move_toward(pulse.origin, 0.018)
-			var hit: Vector3 = space.intersect_ray(ray).get("position", center)
-			if center.distance_to(hit) > 0.28:
-				continue
-			var contact: Contact = Contact.new()
-			contact.outline = part
-			contact.index = i
-			contact.distance = distance
-			wave.contacts.append(contact)
-	for i: int in SEGMENTS:
-		ray.to = pulse.origin + _direction(pulse.normal, i) * pulse.reach
-		var hit: Vector3 = space.intersect_ray(ray).get("position", ray.to)
-		wave.limits.append(pulse.origin.distance_to(hit))
+		var object: Contours = _objects[root]
+		var distance: float = object.distance_to(wave.route.path)
+		if distance < INF or object.mobile:
+			wave.objects[object] = distance
 	_waves.append(wave)
 
 
-static func _direction(axis: Vector3, i: int) -> Vector3:
-	var across: Vector3 = Vector3.RIGHT if absf(axis.x) < 0.9 else Vector3.FORWARD
-	return axis.cross(across).normalized().rotated(axis, TAU * i / SEGMENTS)
+func _light(object: Contours, strength: float) -> void:
+	if not object.mobile:
+		object.light(self, strength)
+		return
+	if _trails.size() == Silhouette.MAX_POSES:
+		_trails[0].queue_free()
+		_trails.remove_at(0)
+	var pose: Silhouette = Silhouette.new(object.parts, Silhouette.FIRST_POSE, true)
+	pose.energy = strength
+	pose.decay = strength
+	add_child(pose)
+	_trails.append(pose)
 
 
-func advance(travel: float, fade: float) -> void:
+func advance(travel: float, fade: float, trail_fade: float) -> void:
 	_ink.clear_surfaces()
 	_drawing = false
-	var eye: Vector3 = get_viewport().get_camera_3d().global_position
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var eye: Vector3 = camera.global_position
+	var projections: Array[Transform3D] = Silhouette.projections(camera)
 	for i: int in range(_waves.size() - 1, -1, -1):
 		var wave: Wave = _waves[i]
-		_advance_wave(wave, travel, eye)
+		_advance_wave(wave, travel)
 		if wave.radius >= wave.pulse.reach:
 			_waves.remove_at(i)
-	for part: Contours in _parts:
-		var frame: Transform3D = part.target.global_transform
-		for i: int in part.energy.size():
-			if part.energy[i] <= 0.0:
-				continue
-			var a: Vector3 = frame * part.lines[i * 2]
-			var b: Vector3 = frame * part.lines[i * 2 + 1]
-			_line(a.move_toward(eye, 0.012), b.move_toward(eye, 0.012), part.energy[i])
-			part.energy[i] -= fade
+	for object: Contours in _objects.values():
+		object.advance(projections, fade)
+	for i: int in range(_trails.size() - 1, -1, -1):
+		var pose: Silhouette = _trails[i]
+		pose.order_pose(i)
+		pose.draw(projections)
+		pose.energy -= trail_fade * pose.decay
+		if pose.energy <= 0.0:
+			pose.queue_free()
+			_trails.remove_at(i)
+	for i: int in _boundary.energy.size():
+		if _boundary.energy[i] <= 0.0:
+			continue
+		var a: Vector3 = _boundary.lines[i * 2]
+		var b: Vector3 = _boundary.lines[i * 2 + 1]
+		_line(a.lerp(eye, 0.005), b.lerp(eye, 0.005), _boundary.energy[i])
+		_boundary.energy[i] -= fade
 	if _drawing:
 		_ink.surface_end()
 
 
-func _advance_wave(wave: Wave, travel: float, eye: Vector3) -> void:
+func _advance_wave(wave: Wave, travel: float) -> void:
 	var pulse: Pulse = wave.pulse
 	var previous: float = wave.radius
 	wave.radius += travel
-	for contact: Contact in wave.contacts:
-		if previous <= contact.distance and contact.distance < wave.radius:
-			var energy: Array[float] = contact.outline.energy
-			energy[contact.index] = maxf(energy[contact.index], pulse.strength)
+	for index: int in wave.route.edges:
+		var distance: float = wave.route.edges[index]
+		if previous <= distance and distance <= wave.radius:
+			_boundary.energy[index] = maxf(_boundary.energy[index], pulse.strength)
+	for object: Contours in wave.objects.keys():
+		var distance: float = (
+			object.distance_to(wave.route.path) if object.mobile else wave.objects[object]
+		)
+		if distance <= wave.radius and wave.objects.erase(object):
+			_light(object, pulse.strength)
+	if wave.radius >= pulse.reach:
+		return
 	var shade: float = pulse.strength * (1.0 - smoothstep(0.65, 1.0, wave.radius / pulse.reach))
-	var front: Vector3 = pulse.origin.direction_to(eye)
-	for i: int in SEGMENTS:
-		if wave.radius <= wave.limits[i]:
-			_arc(pulse.origin, pulse.normal, wave.radius, i, shade)
-		if wave.radius < pulse.origin.distance_to(eye) and pulse.normal != front:
-			_arc(pulse.origin, front, wave.radius, i, shade * 0.72)
-
-
-func _arc(origin: Vector3, normal: Vector3, radius: float, i: int, shade: float) -> void:
-	_line(
-		origin + _direction(normal, i) * radius, origin + _direction(normal, i + 1) * radius, shade
-	)
+	var ring: PackedVector3Array = wave.route.path.ring(wave.radius)
+	for i: int in range(0, ring.size(), 2):
+		_line(ring[i], ring[i + 1], shade)
 
 
 func _line(a: Vector3, b: Vector3, shade: float) -> void:

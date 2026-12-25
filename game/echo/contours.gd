@@ -1,35 +1,38 @@
 class_name Contours
 extends RefCounted
 
-var target: MeshInstance3D
-var lines: Array[Vector3]
-var centers: Array[Vector3] = []
-var energy: Array[float] = []
+var parts: Array[MeshInstance3D] = []
+var mobile: bool
+var _tag: int
+var _live: Silhouette
 
 
-func _init(part: MeshInstance3D) -> void:
-	target = part
-	lines = edges(part.mesh, part.global_basis)
-	for i: int in range(0, lines.size(), 2):
-		centers.append((lines[i] + lines[i + 1]) * 0.5)
-		energy.append(0.0)
+func _init(root: Node3D, tag: int) -> void:
+	mobile = root.is_in_group(&"mobile")
+	_tag = tag
 
 
-static func edges(mesh: Mesh, basis: Basis) -> Array[Vector3]:
-	var faces: PackedVector3Array = mesh.get_faces()
-	var normals: Dictionary[Array, Vector3] = {}
-	var result: Array[Vector3] = []
-	for i: int in range(0, faces.size(), 3):
-		var face: Vector3 = (faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i]).normalized()
-		for j: int in 3:
-			var a: Vector3 = faces[i + j].snappedf(0.0001)
-			var b: Vector3 = faces[i + (j + 1) % 3].snappedf(0.0001)
-			var key: Array[Vector3] = [a if a < b else b, b if a < b else a]
-			if not normals.has(key):
-				normals[key] = face
-			elif normals[key].dot(face) < 0.99:
-				var count: int = ceili((basis * (b - a)).length() / 0.32)
-				for k: int in count:
-					result.append(a.lerp(b, float(k) / count))
-					result.append(a.lerp(b, float(k + 1) / count))
-	return result
+func distance_to(path: WavePath) -> float:
+	var nearest: float = INF
+	for part: MeshInstance3D in parts:
+		var bounds: AABB = part.global_transform * part.get_aabb()
+		nearest = minf(nearest, path.distance_to_bounds(bounds))
+	return nearest
+
+
+func light(view: Node3D, strength: float) -> void:
+	if not _live:
+		_live = Silhouette.new(parts, _tag, false)
+		view.add_child(_live)
+	_live.energy = maxf(_live.energy, strength)
+	_live.show()
+
+
+func advance(projections: Array[Transform3D], fade: float) -> void:
+	if not _live or not _live.visible:
+		return
+	if _live.energy <= 0.0:
+		_live.hide()
+		return
+	_live.draw(projections)
+	_live.energy -= fade

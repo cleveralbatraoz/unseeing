@@ -3,5 +3,5 @@
 [sub_resource type="BoxMesh" id="BoxMesh_Wall"]
 size = Vector3(1, 3, 0.3)
 
-[node name="Wall" type="MeshInstance3D"]
+[node name="Wall" type="MeshInstance3D" groups=["wall"]]
 mesh = SubResource("BoxMesh_Wall")
