@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="BoxMesh_Left"]
+size = Vector3(0.5, 1.8, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Back"]
+size = Vector3(0.04, 1.8, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Board1"]
+size = Vector3(0.46, 0.05, 1.34)
+
+[node name="Shelf" type="Node3D"]
+
+[node name="Left" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.9, -0.7)
+mesh = SubResource("BoxMesh_Left")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.9, 0.7)
+mesh = SubResource("BoxMesh_Left")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+position = Vector3(-0.23, 0.9, 0)
+mesh = SubResource("BoxMesh_Back")
+
+[node name="Board1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.45, 0)
+mesh = SubResource("BoxMesh_Board1")
+
+[node name="Board2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("BoxMesh_Board1")
+
+[node name="Board3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.35, 0)
+mesh = SubResource("BoxMesh_Board1")

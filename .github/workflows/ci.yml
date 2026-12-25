@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check formatting
+        run: pipx run --spec gdtoolkit==4.8.0 gdformat --check game
+
+      - uses: actions/cache@v6.1.0
+        id: godot
+        with:
+          key: godot-linux-x86_64-web-${{ hashFiles('.godot-version') }}
+          path: |
+            ~/.local/bin/godot
+            ~/.local/share/godot/export_templates
+
+      - name: Install Godot and Web templates
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          pin=$(<.godot-version)
+          version=${pin%.stable.official}
+          base="https://github.com/godotengine/godot-builds/releases/download/$version-stable/Godot_v$version-stable"
+          templates="$HOME/.local/share/godot/export_templates/$version.stable"
+          mkdir -p "$HOME/.local/bin" "$templates"
+          curl -fsSL --retry 3 "${base}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -p "$RUNNER_TEMP/godot.zip" > "$HOME/.local/bin/godot"
+          chmod +x "$HOME/.local/bin/godot"
+          curl -fsSL --retry 3 "${base}_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          unzip -jq "$RUNNER_TEMP/templates.tpz" 'templates/web_nothreads_*.zip' -d "$templates"
+
+      - name: Check GDScript and export Web
+        working-directory: game
+        shell: bash
+        run: |
+          check_godot() {
+            "$HOME/.local/bin/godot" --headless "$@" 2>&1 | tee "$RUNNER_TEMP/godot.log"
+            # Godot can report SCRIPT ERROR and still exit successfully.
+            if grep -Eq '(ERROR|WARNING):' "$RUNNER_TEMP/godot.log"; then
+              exit 1
+            fi
+          }
+
+          check_godot --import
+          git ls-files -z -- '*.gd' | while IFS= read -r -d '' script; do
+            check_godot --check-only --script "res://$script"
+          done
+          mkdir -p build/web
+          check_godot --export-release Web build/web/index.html
+          for file in build/web/index.{html,js,pck,wasm}; do
+            test -s "$file"
+          done
+
+      - uses: actions/upload-pages-artifact@v5.0.1
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: game/build/web
+
+  deploy:
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5.0.1
+        id: deployment

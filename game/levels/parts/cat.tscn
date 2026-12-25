@@ -1,0 +1,203 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/parts/cat.gd" id="1_behavior"]
+
+[sub_resource type="SphereMesh" id="Oval"]
+radius = 0.05
+height = 0.1
+radial_segments = 10
+rings = 5
+
+[sub_resource type="PrismMesh" id="Ear"]
+size = Vector3(0.048, 0.064, 0.029)
+
+[sub_resource type="CylinderMesh" id="Shin"]
+top_radius = 0.021
+bottom_radius = 0.013
+height = 0.11
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Tail"]
+top_radius = 0.013
+bottom_radius = 0.016
+height = 0.092
+radial_segments = 8
+rings = 0
+
+[node name="Cat" type="Node3D" groups=["mobile"] node_paths=PackedStringArray("front_left", "front_right", "hind_left", "hind_right", "tail")]
+script = ExtResource("1_behavior")
+front_left = NodePath("FrontLeft")
+front_right = NodePath("FrontRight")
+hind_left = NodePath("HindLeft")
+hind_right = NodePath("HindRight")
+tail = NodePath("Tail")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.203, 0)
+scale = Vector3(1.35, 1.51, 4.14)
+mesh = SubResource("Oval")
+
+[node name="Rump" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.21, 0.139)
+scale = Vector3(1.38, 1.65, 1.55)
+mesh = SubResource("Oval")
+
+[node name="Chest" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, -0.134)
+scale = Vector3(1.32, 1.72, 1.54)
+mesh = SubResource("Oval")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.248, -0.193)
+rotation = Vector3(-0.91, 0, 0)
+scale = Vector3(1, 1.94, 1.03)
+mesh = SubResource("Oval")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.301, -0.253)
+scale = Vector3(1.34, 1.2, 1.27)
+mesh = SubResource("Oval")
+
+[node name="Muzzle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.287, -0.306)
+scale = Vector3(0.72, 0.53, 0.7)
+mesh = SubResource("Oval")
+
+[node name="EarLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.041, 0.349, -0.25)
+rotation = Vector3(0.085, -0.27, 0.23)
+mesh = SubResource("Ear")
+
+[node name="FrontLeft" type="Node3D" parent="."]
+position = Vector3(-0.039, 0.2, -0.135)
+
+[node name="Shoulder" type="MeshInstance3D" parent="FrontLeft"]
+position = Vector3(0, -0.041, 0.008)
+rotation = Vector3(-0.19, 0, 0)
+scale = Vector3(0.53, 1.37, 0.64)
+mesh = SubResource("Oval")
+
+[node name="Shin" type="MeshInstance3D" parent="FrontLeft"]
+position = Vector3(0, -0.127, 0.003)
+rotation = Vector3(0.235, 0, 0)
+mesh = SubResource("Shin")
+
+[node name="Paw" type="MeshInstance3D" parent="FrontLeft"]
+position = Vector3(0, -0.183, -0.021)
+scale = Vector3(0.44, 0.34, 0.64)
+mesh = SubResource("Oval")
+
+[node name="HindLeft" type="Node3D" parent="."]
+position = Vector3(-0.039, 0.21, 0.14)
+
+[node name="Haunch" type="MeshInstance3D" parent="HindLeft"]
+position = Vector3(0, -0.041, -0.015)
+rotation = Vector3(0.31, 0, 0)
+scale = Vector3(0.8, 1.64, 0.94)
+mesh = SubResource("Oval")
+
+[node name="Hock" type="MeshInstance3D" parent="HindLeft"]
+position = Vector3(0, -0.115, -0.002)
+rotation = Vector3(-0.86, 0, 0)
+scale = Vector3(1.15, 0.82, 1.15)
+mesh = SubResource("Shin")
+
+[node name="Ankle" type="MeshInstance3D" parent="HindLeft"]
+position = Vector3(0, -0.166, 0.018)
+rotation = Vector3(0.415, 0, 0)
+scale = Vector3(0.88, 0.64, 0.88)
+mesh = SubResource("Shin")
+
+[node name="Paw" type="MeshInstance3D" parent="HindLeft"]
+position = Vector3(0, -0.193, -0.006)
+scale = Vector3(0.44, 0.34, 0.64)
+mesh = SubResource("Oval")
+
+[node name="EarRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.041, 0.349, -0.25)
+rotation = Vector3(0.085, 0.27, -0.23)
+mesh = SubResource("Ear")
+
+[node name="FrontRight" type="Node3D" parent="."]
+position = Vector3(0.039, 0.2, -0.135)
+
+[node name="Shoulder" type="MeshInstance3D" parent="FrontRight"]
+position = Vector3(0, -0.041, 0.008)
+rotation = Vector3(-0.19, 0, 0)
+scale = Vector3(0.53, 1.37, 0.64)
+mesh = SubResource("Oval")
+
+[node name="Shin" type="MeshInstance3D" parent="FrontRight"]
+position = Vector3(0, -0.127, 0.003)
+rotation = Vector3(0.235, 0, 0)
+mesh = SubResource("Shin")
+
+[node name="Paw" type="MeshInstance3D" parent="FrontRight"]
+position = Vector3(0, -0.183, -0.021)
+scale = Vector3(0.44, 0.34, 0.64)
+mesh = SubResource("Oval")
+
+[node name="HindRight" type="Node3D" parent="."]
+position = Vector3(0.039, 0.21, 0.14)
+
+[node name="Haunch" type="MeshInstance3D" parent="HindRight"]
+position = Vector3(0, -0.041, -0.015)
+rotation = Vector3(0.31, 0, 0)
+scale = Vector3(0.8, 1.64, 0.94)
+mesh = SubResource("Oval")
+
+[node name="Hock" type="MeshInstance3D" parent="HindRight"]
+position = Vector3(0, -0.115, -0.002)
+rotation = Vector3(-0.86, 0, 0)
+scale = Vector3(1.15, 0.82, 1.15)
+mesh = SubResource("Shin")
+
+[node name="Ankle" type="MeshInstance3D" parent="HindRight"]
+position = Vector3(0, -0.166, 0.018)
+rotation = Vector3(0.415, 0, 0)
+scale = Vector3(0.88, 0.64, 0.88)
+mesh = SubResource("Shin")
+
+[node name="Paw" type="MeshInstance3D" parent="HindRight"]
+position = Vector3(0, -0.193, -0.006)
+scale = Vector3(0.44, 0.34, 0.64)
+mesh = SubResource("Oval")
+
+[node name="Tail" type="Node3D" parent="."]
+position = Vector3(0, 0.231, 0.185)
+
+[node name="Segment1" type="MeshInstance3D" parent="Tail"]
+position = Vector3(0, 0.0244762, 0.0335137)
+rotation = Vector3(0.94, 0, 0)
+scale = Vector3(1.16, 1.03261, 1.16)
+mesh = SubResource("Tail")
+
+[node name="Segment2" type="MeshInstance3D" parent="Tail"]
+position = Vector3(0, 0.0877986, 0.0829952)
+rotation = Vector3(0.39, 0, 0)
+scale = Vector3(1.065, 1.04348, 1.065)
+mesh = SubResource("Tail")
+
+[node name="Segment3" type="MeshInstance3D" parent="Tail"]
+position = Vector3(0, 0.168973, 0.102783)
+rotation = Vector3(0.09, 0, 0)
+scale = Vector3(0.97, 1.05435, 0.97)
+mesh = SubResource("Tail")
+
+[node name="Segment4" type="MeshInstance3D" parent="Tail"]
+position = Vector3(0, 0.246729, 0.0928614)
+rotation = Vector3(-0.37, 0, 0)
+scale = Vector3(0.875, 0.956522, 0.875)
+mesh = SubResource("Tail")
+
+[node name="Segment5" type="MeshInstance3D" parent="Tail"]
+position = Vector3(0, 0.287742, 0.0516826)
+rotation = Vector3(-1.37, 0, 0)
+scale = Vector3(0.78, 0.73913, 0.78)
+mesh = SubResource("Tail")
+
+[node name="Tip" type="MeshInstance3D" parent="Tail"]
+position = Vector3(0, 0.293327, 0.0242452)
+scale = Vector3(0.218, 0.218, 0.218)
+mesh = SubResource("Oval")

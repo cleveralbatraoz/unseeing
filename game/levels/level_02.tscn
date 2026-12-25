@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level.gd" id="level"]
+[ext_resource type="Script" path="res://echo/acoustics.gd" id="acoustics"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
+
+[ext_resource type="PackedScene" path="res://levels/parts/fan.tscn" id="1_fan"]
+[ext_resource type="PackedScene" path="res://levels/parts/wall.tscn" id="2_wall"]
+[ext_resource type="PackedScene" path="res://levels/parts/chair.tscn" id="3_chair"]
+
+[sub_resource type="BoxMesh" id="Slab"]
+size = Vector3(16, 0.1, 16)
+
+[node name="Level02" type="Node3D" node_paths=PackedStringArray("player", "spawn", "acoustics")]
+script = ExtResource("level")
+player = NodePath("Player")
+spawn = NodePath("Spawn")
+acoustics = NodePath("Acoustics")
+
+[node name="Acoustics" type="Node3D" parent="."]
+script = ExtResource("acoustics")
+
+[node name="Player" parent="." node_paths=PackedStringArray("acoustics") instance=ExtResource("player")]
+acoustics = NodePath("../Acoustics")
+
+[node name="Spawn" type="Marker3D" parent="."]
+position = Vector3(4, 0, 8)
+
+[node name="Fan" parent="." node_paths=PackedStringArray("acoustics") instance=ExtResource("1_fan")]
+acoustics = NodePath("../Acoustics")
+position = Vector3(12, 0, 8)
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(8, -0.05, 8)
+mesh = SubResource("Slab")
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+position = Vector3(8, 3.05, 8)
+mesh = SubResource("Slab")
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="North" parent="Walls" instance=ExtResource("2_wall")]
+position = Vector3(8, 1.5, 0.15)
+scale = Vector3(16, 1, 1)
+
+[node name="EastA" parent="Walls" instance=ExtResource("2_wall")]
+position = Vector3(15.85, 1.5, 3.325)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(6.65, 1, 1)
+
+[node name="EastB" parent="Walls" instance=ExtResource("2_wall")]
+position = Vector3(15.85, 1.5, 12.675)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(6.65, 1, 1)
+
+[node name="South" parent="Walls" instance=ExtResource("2_wall")]
+position = Vector3(8, 1.5, 15.85)
+scale = Vector3(16, 1, 1)
+
+[node name="West" parent="Walls" instance=ExtResource("2_wall")]
+position = Vector3(0.15, 1.5, 8)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(16, 1, 1)
+
+[node name="Interior" parent="Walls" instance=ExtResource("2_wall")]
+position = Vector3(8, 1.5, 8)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(12.3, 1, 1)
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Chair" parent="Furniture" instance=ExtResource("3_chair")]
+position = Vector3(4, 0, 11)

@@ -1,36 +1,5 @@
 .DS_Store
 game/.godot/
-game/build/*
-!game/build/.gdignore
-target/
-game/reports/
-# Per-run project-setting override — the ONLY way to boot this project
-# windowed now that it defaults to full screen (the engine's --windowed flag
-# loses to the project setting). tools/probe_visibility.sh writes it and
-# removes it; a crashed run must not leave a committable stray.
+game/build/
+game/audio/
 game/override.cfg
-# Per-session agent worktrees. Unignored, `git add -A` stages these as
-# embedded-repo gitlinks with no .gitmodules — they clone as empty dirs.
-.claude/
-.worktrees/
-# Per-plan scratch for subagent-driven development: task briefs, implementer
-# reports, review packages, and the progress ledger. The skill self-ignores
-# only `.superpowers/sdd/`, and only once its first script has run — so the
-# window before that call, and anything ever written outside `sdd/`, are
-# covered by nothing. Hence the rule for the whole directory, here.
-.superpowers/
-# The godot-mcp editor addon — a DEVELOPER TOOL, never a shipped dependency,
-# and the one thing under game/addons/ that must never be committed.
-#
-# Main's tracked tree is cloned by developers; `.github/workflows/test.yml`
-# tests and publishes only its Web export to GitHub Pages. Every export preset
-# excludes `addons/*`, but tracking this Node-backed editor tool would still
-# pollute every source clone and Git archive for no shipped benefit. Its session
-# state is local too:
-# enabling 4.1.0 writes a plugin row, an autoload, and four settings to tracked
-# project.godot, so each worktree must restore that exact pre-session file.
-#
-# Install the pinned version with tools/setup-mcp.sh and leave it untracked.
-# test/repo_hygiene.sh pins both halves of that: nothing under the path is
-# tracked, and this rule still covers it.
-game/addons/godot_mcp/
