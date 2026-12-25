@@ -19,7 +19,7 @@ var _routes: Dictionary[SoundSource, Route] = {}
 var _boundary: WallContours
 var _objects: Dictionary[Node3D, Contours] = {}
 var _waves: Array[Wave] = []
-var _trails: Array[Silhouette] = []
+var _part_count: int = 0
 var _ink: ImmediateMesh = ImmediateMesh.new()
 var _drawing: bool = false
 
@@ -42,11 +42,10 @@ func set_walls(layout: WallLayout) -> void:
 
 func register(root: Node3D, part: MeshInstance3D) -> void:
 	if not _objects.has(root):
-		_objects[root] = Contours.new(root, 1 + _objects.size() % (Silhouette.FIRST_POSE - 1))
-	var object: Contours = _objects[root]
-	object.parts.append(part)
-	if object.mobile:
-		part.hide()
+		_objects[root] = Contours.new(root)
+		add_child(_objects[root])
+	_objects[root].parts[part] = _part_count
+	_part_count += 1
 
 
 func _route(pulse: Pulse) -> Route:
@@ -65,7 +64,7 @@ func reveal(pulse: Pulse) -> void:
 	var wave: Wave = Wave.new()
 	wave.pulse = pulse
 	if pulse.source and _objects.has(pulse.source):
-		_light(_objects[pulse.source], pulse.brightness)
+		_objects[pulse.source].light(pulse.brightness)
 	wave.route = _route(pulse)
 	for root: Node3D in _objects:
 		if root == pulse.source:
@@ -77,21 +76,7 @@ func reveal(pulse: Pulse) -> void:
 	_waves.append(wave)
 
 
-func _light(object: Contours, strength: float) -> void:
-	if not object.mobile:
-		object.light(self, strength)
-		return
-	if _trails.size() == Silhouette.MAX_POSES:
-		_trails[0].queue_free()
-		_trails.remove_at(0)
-	var pose: Silhouette = Silhouette.new(object.parts, Silhouette.FIRST_POSE, true)
-	pose.energy = strength
-	pose.decay = strength
-	add_child(pose)
-	_trails.append(pose)
-
-
-func advance(travel: float, fade: float, trail_fade: float) -> void:
+func advance(travel: float, fade: float) -> void:
 	_ink.clear_surfaces()
 	_drawing = false
 	var camera: Camera3D = get_viewport().get_camera_3d()
@@ -104,14 +89,6 @@ func advance(travel: float, fade: float, trail_fade: float) -> void:
 			_waves.remove_at(i)
 	for object: Contours in _objects.values():
 		object.advance(projections, fade)
-	for i: int in range(_trails.size() - 1, -1, -1):
-		var pose: Silhouette = _trails[i]
-		pose.order_pose(i)
-		pose.draw(projections)
-		pose.energy -= trail_fade * pose.decay
-		if pose.energy <= 0.0:
-			pose.queue_free()
-			_trails.remove_at(i)
 	for i: int in _boundary.energy.size():
 		if _boundary.energy[i] <= 0.0:
 			continue
@@ -136,7 +113,7 @@ func _advance_wave(wave: Wave, travel: float) -> void:
 			object.distance_to(wave.route.path) if object.mobile else wave.objects[object]
 		)
 		if distance <= wave.radius and wave.objects.erase(object):
-			_light(object, pulse.strength)
+			object.light(pulse.strength)
 	if wave.radius >= pulse.reach:
 		return
 	var shade: float = pulse.strength * (1.0 - smoothstep(0.65, 1.0, wave.radius / pulse.reach))

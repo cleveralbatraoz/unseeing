@@ -1,15 +1,15 @@
 class_name Contours
-extends RefCounted
+extends Node3D
 
-var parts: Array[MeshInstance3D] = []
+var parts: Dictionary[MeshInstance3D, int] = {}
 var mobile: bool
-var _tag: int
-var _live: Silhouette
+var _energy: float = 0.0
+var _live: Array[Silhouette] = []
 
 
-func _init(root: Node3D, tag: int) -> void:
+func _init(root: Node3D) -> void:
 	mobile = root.is_in_group(&"mobile")
-	_tag = tag
+	hide()
 
 
 func distance_to(path: WavePath) -> float:
@@ -20,19 +20,22 @@ func distance_to(path: WavePath) -> float:
 	return nearest
 
 
-func light(view: Node3D, strength: float) -> void:
-	if not _live:
-		_live = Silhouette.new(parts, _tag, false)
-		view.add_child(_live)
-	_live.energy = maxf(_live.energy, strength)
-	_live.show()
+func light(strength: float) -> void:
+	if _live.is_empty():
+		for part: MeshInstance3D in parts:
+			var outline: Silhouette = Silhouette.new(part, parts[part])
+			_live.append(outline)
+			add_child(outline)
+	_energy = maxf(_energy, strength)
+	show()
 
 
 func advance(projections: Array[Transform3D], fade: float) -> void:
-	if not _live or not _live.visible:
+	if not visible:
 		return
-	if _live.energy <= 0.0:
-		_live.hide()
+	if _energy <= 0.0:
+		hide()
 		return
-	_live.draw(projections)
-	_live.energy -= fade
+	for outline: Silhouette in _live:
+		outline.draw(projections, _energy)
+	_energy -= fade

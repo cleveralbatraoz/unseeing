@@ -24,6 +24,9 @@ jobs:
       - name: Check formatting
         run: pipx run --spec gdtoolkit==4.8.0 gdformat --check game
 
+      - name: Build models with Sculta
+        run: ./build-models.sh
+
       - uses: actions/cache@v6.1.0
         id: godot
         with:

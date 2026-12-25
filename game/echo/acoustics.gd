@@ -4,7 +4,6 @@ extends Node3D
 @export_group("Sound Waves")
 @export_range(2.5, 25.0, 0.1, "suffix:m/s") var wave_speed: float = 5.5
 @export_range(0.1, 20.0, 0.1, "suffix:s") var fade_time: float = 5.0
-@export_range(0.1, 5.0, 0.1, "suffix:s") var trail_time: float = 0.9
 @export_range(0.1, 20.0, 0.1, "suffix:m") var tap_reach: float = 5.5
 @export_range(0.1, 8.0, 0.1, "suffix:m") var step_reach: float = 2.8
 
@@ -148,4 +147,4 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	view.advance(wave_speed * delta, delta / fade_time, delta / trail_time)
+	view.advance(wave_speed * delta, delta / fade_time)
