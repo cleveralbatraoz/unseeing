@@ -3,8 +3,6 @@ extends RefCounted
 
 enum Sound { TAP, STEP, FAN, RADIO }
 
-const SPEED: float = 5.5
-
 var sound: Sound
 var origin: Vector3
 var normal: Vector3
