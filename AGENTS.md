@@ -8,6 +8,9 @@
 - Do not write comments in GDScript.
 - Use standard materials. If necessary, use VisualShader. Do not write shader code.
 - Use only `.sculta` files for the 3D model sources in Git. Convert them to `.glb` files for Godot.
+- Keep sound effects in a versioned archive on GitHub Releases. Pin the version and the SHA-256 checksum in Git.
+- Get missing sounds when the Godot editor starts and before a CI build. Make sure that the SHA-256 checksum is correct before extraction.
+- After the first download, use the local archive without a network connection.
 
 ## Architecture
 
@@ -43,7 +46,7 @@
 - Do not list Codex as a commit author or co-author.
 - Write the commit subject in English. Use the imperative form. Use a maximum of 80 characters. Do not put a period at the end.
 - Put a blank line before the commit body. Use a maximum of 72 characters on each line of the body.
-- Use Git LFS for binary files. Keep only the LFS pointers in Git.
+- Do not use Git LFS for sound effects. Use Git LFS for other binary assets. Keep only the LFS pointers in Git.
 
 ## Pull requests
 
