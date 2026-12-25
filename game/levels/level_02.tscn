@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/level.gd" id="level"]
+[ext_resource type="Script" path="res://levels/parts/ceiling.gd" id="ceiling"]
 [ext_resource type="Script" path="res://echo/acoustics.gd" id="acoustics"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 
@@ -35,6 +36,8 @@ position = Vector3(8, -0.05, 8)
 mesh = SubResource("Slab")
 
 [node name="Ceiling" type="MeshInstance3D" parent="."]
+visible = false
+script = ExtResource("ceiling")
 position = Vector3(8, 3.05, 8)
 mesh = SubResource("Slab")
 
