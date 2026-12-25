@@ -29,6 +29,9 @@
 - If the task is clear, start immediately. If not, send questions to the user until all requirements are clear.
 - Select the latest stable versions of tools and dependencies. Do not use nightly builds.
 - Pin each version in the repository. Commit the lock files. Use the same versions locally and in CI.
+- Keep all builds, checks and game runs free of errors and warnings, both locally and in CI. A successful exit code is not enough.
+- Fix the root cause of every error and warning you find, including existing ones. Change the architecture when necessary to prevent recurrence.
+- Never suppress diagnostics, weaken or disable checks, filter out messages or ignore exit codes. Run the affected checks again and verify that the output is clean.
 - Do not write unit tests.
 - Keep only the `Build & Run` section in `README.md`. Put each command on a new line.
 - Do not maintain a wiki.
