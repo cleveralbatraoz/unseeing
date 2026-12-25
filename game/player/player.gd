@@ -2,8 +2,6 @@
 class_name CanePlayer
 extends CharacterBody3D
 
-const STEP_LENGTH: float = 0.78
-
 @export var acoustics: Acoustics:
 	set(value):
 		acoustics = value
@@ -24,6 +22,10 @@ const STEP_LENGTH: float = 0.78
 	set(value):
 		cane = value
 		update_configuration_warnings()
+
+@export_group("Movement")
+@export_range(0.1, 8.0, 0.1, "suffix:m/s") var walk_speed: float = 2.2
+@export_range(0.2, 2.0, 0.01, "suffix:m") var step_length: float = 0.78
 
 var _pending: bool = false
 var _stride: float = 0.0
@@ -72,12 +74,12 @@ func _physics_process(delta: float) -> void:
 		0.0,
 		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
 	)
-	var walk: Vector3 = global_basis * direction.normalized() * 2.2
+	var walk: Vector3 = global_basis * direction.normalized() * walk_speed
 	velocity = Vector3(walk.x, velocity.y + get_gravity().y * delta, walk.z)
 	if move_and_slide() and is_on_floor():
 		_stride += get_position_delta().slide(Vector3.UP).length()
-		if _stride >= STEP_LENGTH:
-			_stride -= STEP_LENGTH
+		if _stride >= step_length:
+			_stride -= step_length
 			acoustics.step(global_position)
 	if _pending:
 		_pending = false
@@ -102,7 +104,7 @@ func _hit() -> void:
 
 func _pose_cane(delta: float) -> void:
 	var screen: Vector2 = get_viewport().get_visible_rect().size
-	var rest: Vector2 = Vector2(0.58, 0.76 + 0.012 * sin(_stride * TAU / STEP_LENGTH))
+	var rest: Vector2 = Vector2(0.58, 0.76 + 0.012 * sin(_stride * TAU / step_length))
 	var tip: Vector2 = screen * rest.lerp(_contact, smoothstep(0.0, 1.0, _strike))
 	cane.position = screen * Vector2(0.81, 1.06)
 	cane.rotation = Vector2.UP.angle_to(tip - cane.position)
