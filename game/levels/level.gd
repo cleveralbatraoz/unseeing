@@ -15,8 +15,6 @@ extends Node3D
 		update_configuration_warnings()
 
 var _dark: StandardMaterial3D = StandardMaterial3D.new()
-var _demo: bool = false
-var _until_tap: float = 2.8
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -28,7 +26,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 func _ready() -> void:
 	if Engine.is_editor_hint() or not _get_configuration_warnings().is_empty():
 		set_physics_process(false)
-		set_process_unhandled_input(false)
 		return
 	_dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_dark.albedo_color = Color.BLACK
@@ -44,8 +41,6 @@ func _ready() -> void:
 	player.global_transform = spawn.global_transform
 	player.eye.rotation.x = -0.28
 	player.tap()
-	if OS.has_feature("web"):
-		_demo = str(JavaScriptBridge.eval("location.search")).contains("demo")
 
 
 func _collect(root: Node, faces: PackedVector3Array, solid: bool = true) -> void:
@@ -65,18 +60,8 @@ func _collect(root: Node, faces: PackedVector3Array, solid: bool = true) -> void
 		_collect(child, faces, solid and not child.is_in_group(&"mobile"))
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if player.global_position.y < -3.0:
 		player.global_transform = spawn.global_transform
 		player.velocity = Vector3.ZERO
 		player.tap()
-	if _demo:
-		_until_tap -= delta
-		if _until_tap <= 0.0:
-			_until_tap = 2.8
-			player.tap()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton or event is InputEventKey:
-		_demo = false
