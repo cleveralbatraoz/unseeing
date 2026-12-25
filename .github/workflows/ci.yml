@@ -58,6 +58,7 @@ jobs:
             fi
           }
 
+          check_godot --script addons/audio/pack.gd
           check_godot --import
           git ls-files -z -- '*.gd' | while IFS= read -r -d '' script; do
             check_godot --check-only --script "res://$script"
