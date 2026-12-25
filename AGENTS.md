@@ -2,50 +2,54 @@
 
 ## Godot
 
-- Выпускать игру только для браузера через WebAssembly.
-- Использовать штатные возможности Godot.
-- Писать игровую логику на GDScript. Явно указывать типы и считать предупреждения ошибками.
-- Не писать комментарии в GDScript.
-- Использовать штатные материалы. При необходимости использовать VisualShader. Не писать шейдеры вручную.
-- Хранить исходники 3D-моделей в Git только в формате `.sculta`. Генерировать из них `.glb` для Godot.
+- Export the game only for web browsers. Use WebAssembly.
+- Use standard Godot functions and components.
+- Write the game logic in GDScript. Declare all types explicitly. Set all warnings to errors.
+- Do not write comments in GDScript.
+- Use standard materials. If necessary, use VisualShader. Do not write shader code.
+- Use only `.sculta` files for the 3D model sources in Git. Convert them to `.glb` files for Godot.
 
-## Архитектура
+## Architecture
 
-- Собирать объекты и уровни из готовых компонентов в редакторе без программирования.
-- Задавать связи между объектами через типизированные поля инспектора. Предупреждать в редакторе об отсутствии обязательных связей.
-- Не искать зависимости по именам, строковым путям или через глобальные реестры.
-- Хранить состояние объекта в самом объекте. Привязывать время жизни объектов и систем симуляции к уровню.
-- Не использовать глобальное состояние, синглтоны и Autoload.
-- Вызывать методы игровой логики напрямую с типизированными аргументами. Не использовать для этого сигналы.
-- Создавать одно событие на звук. Независимо обрабатывать его в аудиосистеме, визуализации, симуляции отражений и логике персонажей.
-- Исключать недопустимые состояния на уровне типов. Выполнять вычисления в чистых функциях.
-- Избегать глубокого наследования и абстракций для гипотетических сценариев.
+- Assemble objects and levels from reusable components in the Godot editor without code.
+- Connect objects with typed fields in the Inspector. If a necessary connection is missing, show a warning in the editor.
+- Do not use names, string paths or global registries to find dependencies.
+- Keep the state of each object in that object. Let the level control the lifetime of objects and simulation systems.
+- Do not use global state, singletons or Autoload.
+- Call game methods directly with typed arguments. Do not use signals for these calls.
+- Make one event for each sound. Use the event independently for audio, visualization, echo simulation and character logic.
+- Use types that prevent invalid states. Use pure functions for calculations.
+- Do not use deep inheritance. Add abstractions only for existing requirements.
 
-## Разработка
+## Development
 
-- Если задача ясна, выполнять её сразу. Если есть неясности, задавать пользователю вопросы до полного понимания задачи.
-- Выбирать последние стабильные версии инструментов и зависимостей. Не использовать nightly.
-- Фиксировать точные версии в репозитории и коммитить lock-файлы. Использовать одинаковые версии локально и в CI.
-- Не писать юнит-тесты.
-- В `README.md` кратко описывать игру и запуск. Не вести Wiki и не создавать другие документы без прямого указания пользователя.
-- Хранить в `AGENTS.md` только правила разработки. Изменять их только по прямому указанию пользователя.
+- If the task is clear, start immediately. If not, send questions to the user until all requirements are clear.
+- Select the latest stable versions of tools and dependencies. Do not use nightly builds.
+- Pin each version in the repository. Commit the lock files. Use the same versions locally and in CI.
+- Do not write unit tests.
+- Keep only the start command in `README.md`. Do not maintain a wiki.
+- Write other documents only if the user tells you to do this.
+- Keep only development rules in `AGENTS.md`. Change them only if the user tells you to do this.
 
 ## Git
 
-- Вести trunk-based разработку в короткоживущих ветках от `main`.
-- Самостоятельно создавать ветки, коммитить, отправлять ветки на GitHub и открывать PR.
-- Менять `main` только через pull request. Сливать только по прямому указанию пользователя методом `Rebase and merge`.
-- Выделять каждое минимальное законченное изменение в отдельный коммит, который можно независимо применить и откатить.
-- Сохранять игру работоспособной в каждом коммите. До коммита проверять сборку, запуск и затронутое поведение.
-- Не указывать Codex автором или соавтором коммитов.
-- Писать заголовок коммита на английском в повелительном наклонении, до 80 символов, без точки в конце.
-- Отделять описание коммита пустой строкой. Ограничивать длину строк описания 72 символами.
-- Не хранить бинарные данные в Git.
+- Use trunk-based development. Make short-lived branches from `main`.
+- Make branches, commit changes, push to GitHub and open pull requests (PRs) without approval.
+- Change `main` only with a PR. Merge only if the user tells you to merge. Use `Rebase and merge`.
+- After a merge, remove the source branch locally and on GitHub.
+- Keep each commit as small as possible. Make sure that you can apply and revert it independently.
+- Before each commit, build the game and start it. Make sure that the game and the changed functions operate correctly.
+- Do not list Codex as a commit author or co-author.
+- Write the commit subject in English. Use the imperative form. Use a maximum of 80 characters. Do not put a period at the end.
+- Put a blank line before the commit body. Use a maximum of 72 characters on each line of the body.
+- Use Git LFS for binary files. Keep only the LFS pointers in Git.
 
-## Оформление PR
+## Pull requests
 
-- Сразу открывать PR в статусе «Готов к ревью». Не создавать черновики.
-- Писать заголовок и описание PR на английском языке по стандарту ASD-STE100 (Simplified Technical English). Формулировать заголовок максимально кратко и ёмко.
-- Перечислять только итоговые отличия от целевой ветки короткими тезисами в порядке убывания важности. Не описывать ход работы.
-- При каждом обновлении PR заново сравнивать ветки и актуализировать заголовок и описание.
-- Если доступна браузерная сборка PR, ставить ссылку «Play» первой строкой описания и обновлять её при каждом изменении PR.
+- Open each PR as `Ready for review`. Do not open draft PRs.
+- Write the title and description in English. Use ASD-STE100 (Simplified Technical English). Keep the title short and clear.
+- Give only the differences from the target branch. Use short bullet points in order of importance. Put the most important change first.
+- Do not include the work steps or intermediate changes.
+- For each PR update, compare the branches again. Update the title and description.
+- If the PR has a browser build, put the `Play` link on the first line of the description.
+- Update the link each time the PR changes.
