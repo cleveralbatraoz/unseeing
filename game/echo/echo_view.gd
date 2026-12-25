@@ -2,7 +2,6 @@ class_name EchoView
 extends MeshInstance3D
 
 const SEGMENTS: int = 96
-const FADE: float = 5.0
 
 
 class Wave:
@@ -76,13 +75,13 @@ static func _direction(axis: Vector3, i: int) -> Vector3:
 	return axis.cross(across).normalized().rotated(axis, TAU * i / SEGMENTS)
 
 
-func _process(delta: float) -> void:
+func advance(travel: float, fade: float) -> void:
 	_ink.clear_surfaces()
 	_drawing = false
 	var eye: Vector3 = get_viewport().get_camera_3d().global_position
 	for i: int in range(_waves.size() - 1, -1, -1):
 		var wave: Wave = _waves[i]
-		_advance(wave, delta, eye)
+		_advance_wave(wave, travel, eye)
 		if wave.radius >= wave.pulse.reach:
 			_waves.remove_at(i)
 	for part: Contours in _parts:
@@ -93,15 +92,15 @@ func _process(delta: float) -> void:
 			var a: Vector3 = frame * part.lines[i * 2]
 			var b: Vector3 = frame * part.lines[i * 2 + 1]
 			_line(a.move_toward(eye, 0.012), b.move_toward(eye, 0.012), part.energy[i])
-			part.energy[i] -= delta / FADE
+			part.energy[i] -= fade
 	if _drawing:
 		_ink.surface_end()
 
 
-func _advance(wave: Wave, delta: float, eye: Vector3) -> void:
+func _advance_wave(wave: Wave, travel: float, eye: Vector3) -> void:
 	var pulse: Pulse = wave.pulse
 	var previous: float = wave.radius
-	wave.radius += delta * Pulse.SPEED
+	wave.radius += travel
 	for contact: Contact in wave.contacts:
 		if previous <= contact.distance and contact.distance < wave.radius:
 			var energy: Array[float] = contact.outline.energy

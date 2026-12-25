@@ -1,6 +1,16 @@
 class_name Acoustics
 extends Node3D
 
+@export_group("Sound Waves")
+@export_range(2.5, 25.0, 0.1, "suffix:m/s") var wave_speed: float = 5.5
+@export_range(0.1, 20.0, 0.1, "suffix:s") var fade_time: float = 5.0
+@export_range(0.1, 20.0, 0.1, "suffix:m") var tap_reach: float = 5.5
+@export_range(0.1, 8.0, 0.1, "suffix:m") var step_reach: float = 2.8
+
+@export_group("Echo", "echo_")
+@export_range(0.1, 5.0, 0.1, "suffix:m") var echo_reach: float = 1.3
+@export_range(0.01, 1.0, 0.01) var echo_strength: float = 0.4
+
 var view: EchoView = EchoView.new()
 var _pending: Dictionary[Pulse, float] = {}
 var _clips: Dictionary[Pulse.Sound, AudioStream] = {}
@@ -15,11 +25,11 @@ func _ready() -> void:
 
 
 func tap(point: Vector3, normal: Vector3) -> void:
-	emit_at(Pulse.Sound.TAP, point + normal * 0.035, 5.5, 1.0, normal)
+	emit_at(Pulse.Sound.TAP, point + normal * 0.035, tap_reach, 1.0, normal)
 
 
 func step(point: Vector3) -> void:
-	emit_at(Pulse.Sound.STEP, point + Vector3.UP * 0.05, 2.8, 0.67)
+	emit_at(Pulse.Sound.STEP, point + Vector3.UP * 0.05, step_reach, 0.67)
 
 
 func emit_at(
@@ -77,16 +87,21 @@ func _reflect(pulse: Pulse) -> void:
 			pulse.sound,
 			point + normal * 0.025,
 			normal,
-			1.3,
-			pulse.strength * (0.4 - 0.22 * distance / pulse.reach)
+			echo_reach,
+			pulse.strength * echo_strength * (1.0 - 0.55 * distance / pulse.reach)
 		)
-		_pending[echo] = distance / Pulse.SPEED
+		_pending[echo] = distance
 		if contacts.size() == limit:
 			break
 
 
 func _physics_process(delta: float) -> void:
+	var travel: float = wave_speed * delta
 	for echo: Pulse in _pending.keys():
-		_pending[echo] -= delta
+		_pending[echo] -= travel
 		if _pending[echo] <= 0.0 and _pending.erase(echo):
 			_play(echo)
+
+
+func _process(delta: float) -> void:
+	view.advance(wave_speed * delta, delta / fade_time)
