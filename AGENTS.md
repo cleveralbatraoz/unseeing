@@ -37,7 +37,7 @@
 - Use trunk-based development. Make short-lived branches from `main`.
 - Make branches, commit changes, push to GitHub and open pull requests (PRs) without approval.
 - Change `main` only with a PR. Merge only if the user tells you to merge. Use `Rebase and merge`.
-- After a merge, remove the source branch locally and on GitHub.
+- Keep `Automatically delete head branches` enabled on GitHub. After a merge, remove the local source branch.
 - Keep each commit as small as possible. Make sure that you can apply and revert it independently.
 - Before each commit, build the game and start it. Make sure that the game and the changed functions operate correctly.
 - Do not list Codex as a commit author or co-author.
