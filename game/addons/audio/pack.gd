@@ -18,7 +18,7 @@ func _run() -> void:
 	quit(result)
 
 
-static func install(parent: Node) -> Error:
+static func install(parent: Node, on_change: Callable = Callable()) -> Error:
 	var directory: Error = DirAccess.make_dir_recursive_absolute(ARCHIVE.get_base_dir())
 	if directory != OK:
 		return directory
@@ -30,6 +30,7 @@ static func install(parent: Node) -> Error:
 	var status: Error = pack.open(ARCHIVE)
 	if status != OK:
 		return status
+	var changed: bool = false
 	for entry: String in pack.get_files():
 		if entry.get_base_dir() != "audio" or entry.get_extension() != "wav":
 			return ERR_INVALID_DATA
@@ -42,6 +43,9 @@ static func install(parent: Node) -> Error:
 			return FileAccess.get_open_error()
 		if not file.store_buffer(data):
 			return ERR_FILE_CANT_WRITE
+		changed = true
+	if changed and on_change.is_valid():
+		on_change.call_deferred()
 	return pack.close()
 
 
