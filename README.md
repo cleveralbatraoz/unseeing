@@ -1,7 +1,6 @@
 ## Build & Run
 
 ```sh
-./build-models.sh
 cd game
 godot --headless --script addons/audio/pack.gd
 mkdir -p build/web

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/parts/cat.gd" id="1_behavior"]
-[ext_resource type="PackedScene" path="res://models/cat.glb" id="2_cat"]
+[ext_resource type="PackedScene" path="res://models/cat.sculta" id="2_cat"]
 
 [node name="Cat" type="Node3D" groups=["mobile"] node_paths=PackedStringArray("rig")]
 script = ExtResource("1_behavior")

@@ -19,7 +19,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/audio/plugin.cfg")
+enabled=PackedStringArray("res://addons/audio/plugin.cfg", "res://addons/sculta/plugin.cfg")
 
 [rendering]
 
